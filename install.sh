@@ -8,7 +8,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-PLUGINS=(superpowers serena playwright claude-md-management pyright-lsp session-report)
+PLUGINS=(superpowers serena playwright claude-md-management pyright-lsp session-report context7)
 MODE=link; DO_PLUGINS=1
 for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; esac; done
 
