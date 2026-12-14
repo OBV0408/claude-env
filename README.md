@@ -3,7 +3,7 @@
 A portable, measured Claude Code setup: few always-on tokens, strong GitHub/research/dev workflows, guardrails on destructive actions.
 
 ```bash
-git clone <this repo> ~/claude-env && ~/claude-env/install.sh     # idempotent; backs up first
+git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/install.sh     # idempotent; backs up first
 ```
 
 ## Architecture
