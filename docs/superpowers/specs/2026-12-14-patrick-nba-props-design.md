@@ -1,6 +1,6 @@
 # Patrick — NBA player-prop intelligence system (v1 design)
 
-Status: draft for approval · 2026-12-14 · Author: Claude, with the user
+Status: draft for approval (rev 2: $0 budget) · 2026-12-14 · Author: Claude, with the user
 
 ## 1. Intent
 
@@ -8,10 +8,14 @@ Patrick is a statistical system that learns how and why individual players' stat
 (matchup, teammates/availability, minutes and workload, rest and schedule, role), and turns that
 into **pre-game probabilities for player stat props**. The user will use it for:
 
-1. **Fantasy and player-prop decisions**: DraftKings, PrizePicks, Kalshi and similar markets. The user
-   cares about **individual stats**, not overall fantasy points.
-2. **Sports-statistics coursework**: a clean dataset with provenance, plus an honest, analyzable
-   record of predictions against outcomes.
+1. **Research and experimentation (v1's purpose):** build a working predictor of **individual stat lines**
+   and prove, over time and on evidence, whether it is any good, **before any money touches a market**.
+   Markets (DraftKings, Kalshi, PrizePicks, …) are seen as biased; Patrick's job is to be the real predictor,
+   with markets used only as a free comparison where available.
+2. **Learning / class discussion:** the user is a CS major doing this as self-directed research for open
+   discussion in a stats class; nothing is graded or due. Python throughout.
+
+**Budget: $0** until results are verified over time.
 
 The user's full "Patrick – Refined Master System Prompt" (copied verbatim to `2026-12-14-patrick-charter.md` next to this file; it moves to the Patrick repo as `docs/charter.md`) is the governing charter. This document
 says what v1 builds from it. The charter's non-negotiables apply throughout: no fabrication, no
@@ -21,10 +25,13 @@ they beat baselines.
 ## 2. Goals (v1)
 
 - **NBA only.** Other leagues come only after the v1 loop works (see §10).
-- For every in-scope prop posted on a tracked market, archive **before tip-off**: the market lines and
-  prices (with timestamps), Patrick's probability of the over, and the model version that produced it.
-- After games: grade every archived prediction against the official box score, and keep
-  **calibration and accuracy metrics compared with the market** over time.
+- For **every rotation player in every game** (not only players with a posted prop), archive **before tip-off**
+  a full predictive distribution for each v1 stat (stored as quantiles plus distribution parameters), with the
+  model version and the feature snapshot. From it, P(over) for any line is derivable.
+- Where free market lines exist, snapshot them (with timestamps) and also archive P(over) at those lines.
+- After games: grade every archived prediction against the official box score. Primary metrics are **proper
+  scoring rules on actual outcomes** (CRPS/log score, calibration); market comparison is secondary and only
+  where free lines were captured.
 - A daily report (written by the Patrick agent) covering prediction performance, large misses and
   their likely causes (with evidence), and any newly supported relationships.
 - Stat categories (v1): **points, rebounds, assists, made threes, and PRA (points + rebounds + assists)**.
@@ -34,6 +41,8 @@ they beat baselines.
 
 - NFL, NHL and MLB. The schema keeps a `league` column so adding them later doesn't need a redesign.
 - Placing bets or entries, or any account integration with a sportsbook or DFS site.
+- Any paid data source or service (v1 budget is $0).
+- PrizePicks lines (dropped by the user: not important for v1; also no free legitimate source).
 - DFS lineup optimization and overall fantasy-point projections.
 - Live and in-game projections.
 - A hosted database or web dashboard (see Approach C in §5).
@@ -77,8 +86,7 @@ they beat baselines.
 | Schedule, box scores, player game logs | `nba_api` (stats.nba.com) | NBA live-data CDN boxscore JSON (`cdn.nba.com/static/json/liveData/...`) | Inferred working. Verify from Actions on day 1 |
 | Historical game logs for backtests (2-3 seasons) | `nba_api` bulk game logs, run once locally or from Actions | Basketball-Reference (rate-limited; check its terms first) | Inferred |
 | Injury and availability | NBA official injury report (published as PDF several times per day) | Odds API player availability is not available. Use starting lineups from the boxscore after the fact | Inferred. Parsing the PDF is a v1 stretch goal |
-| Sportsbook player props (DraftKings and others) | The Odds API (`player_points`, `player_rebounds`, `player_assists`, `player_threes`, `player_points_rebounds_assists` markets) | none | Inferred. Needs a paid key for meaningful volume |
-| PrizePicks / Underdog lines | The Odds API "DFS" region, if it carries them | Skip. No scraping | **Unverified.** Confirm before relying on it |
+| Sportsbook player props (DraftKings and others) | The Odds API **free tier only**, if one exists, used sparingly (e.g. one pre-game snapshot of a few markets on selected nights) to stay inside its allowance | None; Patrick runs fine without lines | Free-tier existence and size **unverified**; probe checks it |
 | Kalshi | Official public Kalshi API (read-only market data) | none | API **verified to exist**. Whether NBA player-prop markets exist and are liquid is **unverified** |
 
 The first implementation task is a **source probe**: a script, run from GitHub Actions, that hits each
@@ -144,32 +152,40 @@ directly, and `store.py` exposes views. Rationale: diffable, free, durable via g
 built only from rows with `retrieved_at < predicted_at` (and `published_at` when known). `grade` checks
 `predicted_at < start_time_utc` and flags violations instead of scoring them.
 
-**Odds API budget:** the snapshot frequency above is the main cost driver. The plan has to size it to the
-user's chosen tier (see Open questions).
+**Lines are optional input.** `predict` runs for every scheduled game ~90 min and ~30 min before tip (re-run
+when availability changes) whether or not lines exist. Kalshi snapshots follow the same times (free). Odds API
+snapshots, if a free tier exists, are rationed to its allowance by a hard credit counter in code.
 
 ### 8.4 Models
 
 All models output P(stat > line) for any line, through a full predictive distribution for the stat.
 
-- **Baseline M (market):** de-vigged implied probability from each book's over/under prices. This is the bar to beat.
+- **Baseline M (market, opportunistic):** de-vigged implied probability (sportsbooks) or contract mid (Kalshi),
+  only where a free line was captured. Reported as a comparison, not a gate.
 - **Baseline R (naive rate):** the player's last-N-games and season mean, with a fitted count distribution
   (negative binomial for reb/ast/3PM; normal or NB for pts and PRA; the plan decides from the backtest).
 - **v1 (minutes × rate):** projected minutes (recent minutes, rest, teammate availability, blowout risk from the
   spread) × per-minute rates adjusted for opponent pace and defense, then the same distributional layer.
-- **Promotion rule:** a model becomes "production" only after it beats Baseline R on a held-out backtest **and**
-  is at least competitive with Baseline M on log loss over ≥ 300 live props. Every model keeps running in
-  shadow, so all three are archived for every prop.
+- **Promotion rule:** a model becomes "production" only after it beats Baseline R on proper scoring rules (CRPS
+  and calibration) in a point-in-time backtest **and** over ≥ 4 weeks of live, pre-registered predictions. Market
+  comparison is reported alongside where available. Every model keeps running in shadow, so all are archived.
+- **"Verified over time" (the gate before any money):** documented in `docs/methodology.md` before live
+  predictions start, so the bar can't move after seeing results: at minimum, live out-of-sample calibration
+  within tolerance and a statistically significant improvement over Baseline R, plus a positive result against
+  captured market lines on a pre-stated minimum sample. Patrick reports progress toward this gate; it never
+  declares it passed without the numbers.
 
 ### 8.5 Evaluation
 
-Log loss and Brier score by stat and by model; reliability (calibration) curves; closing-line value (the
-model's chosen side against the last pre-tip line); hit rate by confidence bucket; and a clearly labeled
-*hypothetical* flat-stake ROI against actual prices. All metrics are computed from the archive by code.
+Primary (all predictions): CRPS and log score on actual values; PIT histograms / quantile coverage
+(calibration); MAE of the median; all by stat and model. Secondary (where free lines were captured): log loss
+and Brier at the line versus the market's implied probability, hit rate by confidence bucket, and a clearly
+labeled *hypothetical* flat-stake ROI. All metrics are computed from the archive by code.
 The report quotes them, and never recomputes or estimates them.
 
-Backtest: stats-only backtest (Baseline R vs v1 against realized outcomes, with synthetic lines at the
-player's median) on 2-3 past seasons, run point-in-time. A backtest against real historical lines needs
-The Odds API's paid historical endpoint, which is optional.
+Backtest: point-in-time, stats-only backtest (Baseline R vs v1 on realized outcomes) over 2-3 past seasons.
+No historical market lines (paid; out of scope). **Build order (my call):** historical dataset and backtest
+first, since they give evidence in days rather than weeks, then the live loop.
 
 ### 8.6 The Patrick agent
 
@@ -181,8 +197,10 @@ the main session can dispatch one subagent per league, because subagents cannot 
 
 ## 9. What the user decided
 
-- Purpose: fantasy/prop decisions and stats coursework. Individual stats over fantasy points.
-- Markets of interest: DraftKings, PrizePicks, Kalshi, and similar.
+- Purpose: v1 is research and experimentation to build a working predictor before money is involved.
+  Individual stats over fantasy points. Class use is open discussion only; nothing is turned in.
+- Budget: $0 until results are verified over time. Python.
+- Markets are biased; Patrick should be the predictor. PrizePicks is not important.
 - NBA first.
 - Approach A.
 
@@ -201,11 +219,11 @@ responses; no live calls in tests).
 ## 12. Calls made after the builder check (my calls, correctable)
 
 - **Prediction grain:** one prediction row per (prop, book, line) seen in a snapshot, because books post different lines. Headline metrics use a **reference line** per prop: the consensus (median) of sportsbook lines at that snapshot; per-book breakdowns are secondary. The ≥300-prop promotion threshold counts distinct (player, game, stat) props, not book rows.
-- **PrizePicks-style venues (fixed lines, no prices):** stored in `line_snapshots` with null prices and `venue_type = 'pickem'`. They get predictions (P(over) at their line) and accuracy/calibration metrics, but no de-vig baseline or ROI. Baseline M for them = sportsbook consensus re-evaluated at the pick'em line via the model's distribution shape.
 - **Kalshi:** stored as binary contracts (yes bid/ask, last price, volume); implied probability = mid; flagged illiquid below a volume threshold the builder sets.
-- **If NBA sources block GitHub Actions**, ordered fallback: (1) NBA CDN boxscore JSON, (2) a self-hosted Actions runner on the user's own computer, (3) a paid stats API. The plan includes the day-1 probe and stops for a user decision only if (1) and (2) both fail.
+- **If NBA sources block GitHub Actions**, ordered fallback: (1) NBA CDN boxscore JSON, (2) a self-hosted Actions runner on the user's own computer, (3) a different free source (paid ones are out of scope for v1). The plan includes the day-1 probe and stops for a user decision only if (1) and (2) both fail.
 - **Actions minutes:** estimated ~15-25 short runs per game day ≈ 400-700 min/month, inside the free private-repo allowance (2,000 min). **Inferred**; the plan adds a runtime log so it can be checked after week 1.
 
-## 13. Open questions (user's)
+## 13. Open questions
 
-See conversation; answers recorded here once given.
+None outstanding for the user. To verify during build: Kalshi NBA player-prop markets (existence/liquidity),
+Odds API free tier, and NBA source reachability from GitHub Actions.
