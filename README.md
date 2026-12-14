@@ -13,12 +13,12 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 | `CLAUDE.md` (user) | Operating principles, token discipline, safety rules. No procedures. | ~450 tok |
 | Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`: procedures + scripts, loaded on trigger | ~380 tok (descriptions) |
 | Agent | `researcher`: isolated multi-source research, returns a cited brief (Sonnet) | ~90 tok |
-| Plugins (official marketplace) | superpowers, serena, playwright, context7, claude-md-management, pyright-lsp, session-report | ~1.1k tok + ~0.9k Superpowers SessionStart injection |
+| Plugins (official marketplace) | superpowers, serena, playwright, claude-md-management, pyright-lsp, session-report | ~1.1k tok + ~0.9k Superpowers SessionStart injection |
 | Permissions | `ask` on force-push, hard reset, branch -D, PR merge, repo/release delete, secrets, DELETE calls; `deny` reading .env/keys | 0 |
 
 Built-ins already cover code review (`/code-review`), security review (`/security-review`), skill authoring (`skill-creator`), and narrative research reports (`deep-research`), so this repo doesn't duplicate them.
 
-**Navigation order:** Serena symbols → ripgrep → read ranges. **Docs:** Context7 → official docs/source. **Browser:** Playwright MCP (snapshots written to files, not dumped into context).
+**Navigation order:** Serena symbols → ripgrep → read ranges. **Docs:** official docs → library source. **Browser:** Playwright MCP (snapshots written to files, not dumped into context).
 
 ## Verification (2026-12-14, cloud container)
 
@@ -26,7 +26,6 @@ Built-ins already cover code review (`/code-review`), security review (`/securit
 |---|---|---|
 | Serena MCP | verified | LSP `find_symbol('Calc/mul')` returned the method body; Claude Code health: Connected |
 | Playwright MCP | verified | navigate → snapshot → click changed DOM; health: Connected |
-| Context7 MCP | connected; **key invalid** | health: Connected; server rejects the saved key (needs a `ctx7sk…` key) |
 | Skill triggering | verified | 6/6 headless prompts (5 positive, 1 negative control) picked the intended skill |
 | `orient.sh`, `repo-health.sh` | verified | run on github-mcp-server, serena, superpowers |
 | `pr-context.sh`, `ci-failures.sh` | logic verified on fixtures | no live GitHub access in the test session |

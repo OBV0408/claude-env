@@ -10,3 +10,6 @@
 ## 2026-12-14 — persistence
 - Repo published at github.com/OBV0408/claude-env.
 - Cloud Default environment setup script now clones/pulls this repo into ~/claude-env and runs install.sh (skills, agent, guardrails, CLAUDE.md, 7 plugins). Tested from an empty home: ~16s, rerun is a no-op.
+
+## 2026-12-14 — Context7 dropped
+- Removed context7 from install.sh and docs. The saved key was rejected (HTTP 401) and anonymous access is over quota from cloud egress. Revisit with a freshly generated key; the plugin is still in the official marketplace.

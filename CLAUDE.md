@@ -23,5 +23,5 @@ Loaded into every session — keep it short. Procedures live in Skills, not here
 ## Default stack
 - Code navigation: Serena (symbols) > ripgrep > reading files.
 - Browser checks: Playwright MCP (localhost; snapshots go to files).
-- Library docs: Context7 when available, else official docs/source.
+- Library docs: official docs and the library's source (version-matched).
 - Process skills: Superpowers (debugging, TDD, plans, verification).
