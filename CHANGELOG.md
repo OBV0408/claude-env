@@ -1,0 +1,8 @@
+# Changelog
+
+## 2026-12-14 — initial audit
+- Added skills: repo-orient, github-ops (REST-only), tool-evaluation, env-audit; agent: researcher.
+- Plugins kept: superpowers, serena, playwright, context7, claude-md-management, pyright-lsp, session-report.
+- Plugins trialed and removed: pr-review-toolkit (2k always-on tokens, overlaps /code-review), security-guidance (extra LLM calls; /security-review on demand instead).
+- Rejected: everything-claude-code wholesale install (~55k tokens of skill descriptions).
+- Cloud Default environment: setup script reinstalls the plugin set; allowed host mcp.context7.com; Context7 key saved but rejected as invalid — replace in environment settings.

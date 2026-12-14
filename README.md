@@ -1,2 +1,44 @@
 # claude-env
-Claude repository 
+
+A portable, measured Claude Code setup: few always-on tokens, strong GitHub/research/dev workflows, guardrails on destructive actions.
+
+```bash
+git clone <this repo> ~/claude-env && ~/claude-env/install.sh     # idempotent; backs up first
+```
+
+## Architecture
+
+| Layer | What | Always-on cost |
+|---|---|---|
+| `CLAUDE.md` (user) | Operating principles, token discipline, safety rules. No procedures. | ~450 tok |
+| Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`: procedures + scripts, loaded on trigger | ~380 tok (descriptions) |
+| Agent | `researcher`: isolated multi-source research, returns a cited brief (Sonnet) | ~90 tok |
+| Plugins (official marketplace) | superpowers, serena, playwright, context7, claude-md-management, pyright-lsp, session-report | ~1.1k tok + ~0.9k Superpowers SessionStart injection |
+| Permissions | `ask` on force-push, hard reset, branch -D, PR merge, repo/release delete, secrets, DELETE calls; `deny` reading .env/keys | 0 |
+
+Built-ins already cover code review (`/code-review`), security review (`/security-review`), skill authoring (`skill-creator`), and narrative research reports (`deep-research`), so this repo doesn't duplicate them.
+
+**Navigation order:** Serena symbols → ripgrep → read ranges. **Docs:** Context7 → official docs/source. **Browser:** Playwright MCP (snapshots written to files, not dumped into context).
+
+## Verification (2026-12-14, cloud container)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Serena MCP | verified | LSP `find_symbol('Calc/mul')` returned the method body; Claude Code health: Connected |
+| Playwright MCP | verified | navigate → snapshot → click changed DOM; health: Connected |
+| Context7 MCP | connected; **key invalid** | health: Connected; server rejects the saved key (needs a `ctx7sk…` key) |
+| Skill triggering | verified | 6/6 headless prompts (5 positive, 1 negative control) picked the intended skill |
+| `orient.sh`, `repo-health.sh` | verified | run on github-mcp-server, serena, superpowers |
+| `pr-context.sh`, `ci-failures.sh` | logic verified on fixtures | no live GitHub access in the test session |
+| `install.sh` | verified | ran twice; no duplicate rules; symlinks |
+
+## Decisions and why
+
+- **Everything Claude Code: not installed.** ~1,089 SKILL.md files ≈ 55k tokens of descriptions. Cherry-pick individual skills with `tool-evaluation` if needed.
+- **pr-review-toolkit, security-guidance: removed after trial.** The first costs ~2k always-on tokens and overlaps `/code-review`. The second makes its own LLM calls on edits/commits; use `/security-review` on demand instead.
+- **GitHub MCP server: not in the cloud default.** Cloud sessions already get GitHub through `gh api` (REST; GraphQL is blocked there) once GitHub is connected. Locally, add it with a fine-grained PAT (`claude plugin install github@claude-plugins-official`).
+- **Matt Pocock skills: optional cherry-picks** (`grill-me`, `to-spec`, `improve-codebase-architecture`, `teach`). Good for design thinking and learning; overlaps Superpowers' brainstorming/planning.
+- **Claude Code Action: per repository**, not global. Add `.github/workflows/claude.yml` (via `/install-github-app` locally) where you want @claude on PRs and issues.
+
+## Maintenance
+Run the `env-audit` skill monthly. Record changes in `CHANGELOG.md`.
