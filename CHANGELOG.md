@@ -6,3 +6,7 @@
 - Plugins trialed and removed: pr-review-toolkit (2k always-on tokens, overlaps /code-review), security-guidance (extra LLM calls; /security-review on demand instead).
 - Rejected: everything-claude-code wholesale install (~55k tokens of skill descriptions).
 - Cloud Default environment: setup script reinstalls the plugin set; allowed host mcp.context7.com; Context7 key saved but rejected as invalid — replace in environment settings.
+
+## 2026-12-14 — persistence
+- Repo published at github.com/OBV0408/claude-env.
+- Cloud Default environment setup script now clones/pulls this repo into ~/claude-env and runs install.sh (skills, agent, guardrails, CLAUDE.md, 7 plugins). Tested from an empty home: ~16s, rerun is a no-op.
