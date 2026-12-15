@@ -26,7 +26,7 @@ plugins:  # installed by install.sh; marketplace in parentheses
   - {id: plugin.claude-md-management, source: claude-plugins-official, status: active}
   - {id: plugin.pyright-lsp, source: claude-plugins-official, status: active}
   - {id: plugin.session-report, source: claude-plugins-official, note: only token-usage data source, status: active}
-  - {id: plugin.ponytail, source: DietrichGebert/ponytail, version: 5.4.0, sha: c01848810e995f356b91dfcf5d1d24fa8c5dda67, pinned_in: install.sh, cost: ~1k tokens per session and subagent, status: trial}
+  - {id: plugin.ponytail, source: DietrichGebert/ponytail, version: 5.4.0, sha: 4b36f09c2754e7663f93afe1ee8b79b684e59356, pinned_in: "install.sh + settings.fragment.json (v5.4.0 tag commit)", cost: ~1k tokens per session and subagent, status: trial}
 mcp_servers:
   - {id: mcp.serena, via: plugin.serena, status: unknown, note: "health not checked: folder not trusted in headless run"}
   - {id: mcp.playwright, via: plugin.playwright, status: unknown, note: "health not checked: folder not trusted in headless run"}

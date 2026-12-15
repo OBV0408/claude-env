@@ -6,7 +6,7 @@
 - drift.py finds the repo from a `--copy` install (`$CLAUDE_ENV_DIR`, `~/claude-env`). README token figures updated to the paired measurement.
 
 ## 2026-12-15 — Ponytail pinned; gha-security-review verified
-- `install.sh` installs ponytail at reviewed commit `c018488` (`marketplace add repo#sha`), re-pinning existing unpinned installs; `settings.fragment.json` carries the ref. `drift.py --live` checks registry `sha` against the installed commit.
+- Ponytail pin: this branch pinned `c018488` (main's tip); main independently pinned the `v5.4.0` tag commit `4b36f09` with option-preserving reinstall. Merge keeps main's approach and pin, plus a reachability guard (offline re-runs keep the installed plugin instead of uninstalling it) and non-fatal install warnings. `drift.py --live` checks the registry `sha` against the installed commit.
 - `gha-security-review` passed an end-to-end test on a vulnerable fixture (4/4 planted issues, clean workflow cleared).
 
 ## 2026-12-15 — OwenView first audit
@@ -57,3 +57,8 @@
 - Added env-audit/scripts/turn-cost.sh for paired per-turn token measurement.
 - Open: the setup script's fresh-container path is still unproven (this container was resumed, so it didn't run).
 - Fixed tool-evaluation/repo-health.sh: it only found hooks in files named hooks.json and missed Ponytail's (declared through plugin.json under other names). It now detects hook definitions by event name in any JSON file.
+
+## 2026-12-15 — Ponytail pinned
+- Pinned ponytail to v5.4.0 by full commit id (4b36f09), in install.sh (`owner/repo#commit`) and settings.fragment.json (`ref`). Its hooks run every session, and main moves fast (172 commits in 90 days).
+- install.sh: marketplace entries from the repo now replace older ones in settings; a plugin installed from another commit is reinstalled at the pin (`plugin update` only compares version numbers, and both say 5.4.0). Options and secrets are saved and restored around the reinstall (scripts/plugin-options.py), because a reinstall clears them.
+- Verified in throwaway homes: fresh install lands on 4b36f09; an old unpinned install (c018488) with options set moves to 4b36f09 with options and secret intact; reruns are no-ops; marketplace/plugin update leave the pin in place.
