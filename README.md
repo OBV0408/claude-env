@@ -11,7 +11,7 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 | Layer | What | Always-on cost |
 |---|---|---|
 | `CLAUDE.md` (user) | Operating principles, token discipline, safety rules. No procedures. | ~450 tok |
-| Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`, `session-handoff`: procedures + scripts, loaded on trigger | ~480 tok (descriptions) |
+| Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`, `session-handoff`, `owenview`: procedures + scripts, loaded on trigger | ~590 tok (descriptions) |
 | Vendored skills (getsentry/skills @ c6bfe45, Apache-2.0, unmodified) | `skill-scanner` (security scan of a skill before installing), `gha-security-review` (GitHub Actions exploitation review) | ~175 tok |
 | Agents | `researcher`: isolated multi-source research, returns a cited brief (Sonnet). `test-runner`: runs noisy tests/builds, returns only failures (Haiku) | ~170 tok |
 | Tests / CI | `tests/test-install.sh` (installer in a throwaway config dir), `tests/test-frontmatter.sh` (catches silently-ignored frontmatter typos), shellcheck; run by `.github/workflows/check.yml` | 0 |
