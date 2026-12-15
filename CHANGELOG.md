@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15 — OwenView first audit
+- `skills/owenview/scripts/drift.py`: registry vs repo (CI) and vs live install (`--live`). First live run found 10 drift items; all fixed or excluded by design. `tests/test-owenview.sh` (10 checks) runs in CI.
+- First full report `owenview/reports/2026-12-15.md` (charter §22 A–J), `owenview/architecture.md`, re-ranked backlog, 4 incidents, research log.
+- Measured: 32,201 input tokens/turn; this repo's skills+agents cost 1,367 of them (paired runs).
+- MCP health verified in-session (Playwright navigate+snapshot, Serena find_symbol). `.playwright-mcp/` gitignored; `.serena/project.yml` adds Python.
+
 ## 2026-12-15 — Sentry skills vendored
 - Added `skill-scanner` and `gha-security-review` from getsentry/skills @ c6bfe45 (Apache-2.0, unmodified; LICENSE + SOURCE.md in each dir). Vendored instead of installing the plugin: ~175 vs ~2.4k always-on tokens.
 - `tool-evaluation` now calls `skill-scanner` for skills/plugins. Frontmatter lint reads multi-line YAML values and tolerates an empty `agents/`.
