@@ -16,3 +16,6 @@ Root cause: Playwright MCP writes `.playwright-mcp/` snapshots into the project 
 
 ## 2026-12-15 — code review of branch — 4 important findings
 Vendored scanners pre-approved Bash while reading untrusted content (security); re-pin could uninstall ponytail and abort on network failure; settings ref merge blocked future sha bumps; drift.py failed in `--copy` installs. · Fix: all fixed in the same PR, with installer tests and a forced-unreachable-GitHub run (installer exits 0, ponytail kept). · Prevention: run `/code-review` before asking to merge.
+
+## 2026-12-15 — scheduled tasks — duplicate and stale automations (first supervision pass)
+Found via `list_triggers`: two enabled Patrick weekly tasks both write the weekly report on Mondays (duplicate work, possible push conflict on main); an older weekly environment check duplicates OwenView's weekly run; three disabled legacy tasks remain. One email session ended with work unfinished, but a newer daily email task now covers that work and its last run succeeded. · Fix: report-only per `policy.md` (other agents' tasks are not OwenView's to edit); owner notified with the proposed consolidation. · Prevention: daily supervision pass flags duplicates and failed runs.
