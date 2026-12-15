@@ -12,6 +12,7 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 |---|---|---|
 | `CLAUDE.md` (user) | Operating principles, token discipline, safety rules. No procedures. | ~450 tok |
 | Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`, `session-handoff`: procedures + scripts, loaded on trigger | ~480 tok (descriptions) |
+| Vendored skills (getsentry/skills @ c6bfe45, Apache-2.0, unmodified) | `skill-scanner` (security scan of a skill before installing), `gha-security-review` (GitHub Actions exploitation review) | ~175 tok |
 | Agents | `researcher`: isolated multi-source research, returns a cited brief (Sonnet). `test-runner`: runs noisy tests/builds, returns only failures (Haiku) | ~170 tok |
 | Tests / CI | `tests/test-install.sh` (installer in a throwaway config dir), `tests/test-frontmatter.sh` (catches silently-ignored frontmatter typos), shellcheck; run by `.github/workflows/check.yml` | 0 |
 | Plugins (official marketplace) | superpowers, serena, playwright, claude-md-management, pyright-lsp, session-report | ~1.1k tok + ~0.9k Superpowers SessionStart injection |
@@ -33,6 +34,7 @@ Built-ins already cover code review (`/code-review`), security review (`/securit
 | `pr-context.sh`, `ci-failures.sh` | logic verified on fixtures | no live GitHub access in the test session |
 | `install.sh` | verified | `tests/test-install.sh`: 20 checks incl. merge, backups, idempotency, `--copy` refresh (2026-12-15) |
 | `test-runner` agent | verified | headless pass + planted-failure runs, ~$0.04 each; needs commands allowed verbatim (2026-12-15) |
+| `skill-scanner`, `gha-security-review` | verified | 5/5 routing prompts incl. a `tool-evaluation` control; scanner flagged a planted malicious skill (2026-12-15) |
 | `session-handoff` triggering | verified | 4/4 headless prompts (3 positive, 1 negative) (2026-12-15) |
 
 ## Decisions and why

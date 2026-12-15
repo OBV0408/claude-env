@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 — Sentry skills vendored
+- Added `skill-scanner` and `gha-security-review` from getsentry/skills @ c6bfe45 (Apache-2.0, unmodified; LICENSE + SOURCE.md in each dir). Vendored instead of installing the plugin: ~175 vs ~2.4k always-on tokens.
+- `tool-evaluation` now calls `skill-scanner` for skills/plugins. Frontmatter lint reads multi-line YAML values and tolerates an empty `agents/`.
+- Scanner script needs `uv` (or Python with pyyaml). On a planted malicious skill it caught the instruction override, env-secret read and shell HTTP call; it missed concealment phrasing and broad `allowed-tools`. It flags itself (its references quote attack patterns) — expected.
+
 ## 2026-12-15 — tests, test-runner agent, session-handoff
 - Added `tests/test-install.sh`; it found that `install.sh --copy` re-runs skipped their own copies. Fixed by recording installed paths in `~/.claude/.claude-env-owned`.
 - Added `tests/test-frontmatter.sh` and `.github/workflows/check.yml` (shellcheck + both tests). Fixed 3 shellcheck warnings.

@@ -21,11 +21,11 @@ Scope: what to add to this setup beyond what it has (see README "Architecture").
 | Sentry `gha-security-review` checklist, applied by reading to `check.yml` | Clean (push/pull_request only, `contents: read`, no secrets, no untrusted expressions, first-party action on tag). |
 | Sentry `skill-scanner` run on installed skills | Not run: the session's safety classifier blocked executing a downloaded script against installed plugins. Script read: static, stdlib + pyyaml, no network. Run it yourself if wanted. |
 
-## Candidates (not installed) — ranked
+## Candidates — ranked
 | Skill | Source / license | Desc. cost | Why / why not |
 |---|---|---|---|
-| `skill-scanner` | getsentry/skills, Apache-2.0 | ~18t | Static security scan of a skill dir before installing it; complements `tool-evaluation`. Best next add. |
-| `gha-security-review` | getsentry/skills, Apache-2.0 | ~91t | Workflow exploitation checklist (pwn-request, expression injection, pinning). Useful whenever a repo gets Actions. |
+| `skill-scanner` ✅ vendored | getsentry/skills, Apache-2.0 | ~18t | Static security scan of a skill dir before installing it; complements `tool-evaluation`. Best next add. |
+| `gha-security-review` ✅ vendored | getsentry/skills, Apache-2.0 | ~91t | Workflow exploitation checklist (pwn-request, expression injection, pinning). Useful whenever a repo gets Actions. |
 | `supply-chain-risk-auditor` | trailofbits/skills, CC-BY-SA-4.0 | ~91t | Dependency risk (advisories, abandoned deps). Fills the "dependency" gap. Share-alike license: install as plugin, don't vendor. |
 | `agentic-actions-auditor` | trailofbits/skills, CC-BY-SA-4.0 | ~142t | Audits Claude Code Action / AI-agent workflows specifically. Only if you add `claude.yml` to repos. |
 | `iterate-pr` | getsentry/skills | ~53t | Loop until CI green and review addressed. Overlaps `github-ops` + PR autofix subscriptions; skip. |

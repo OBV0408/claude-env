@@ -3,6 +3,7 @@
 # misspelled fields, so typos here fail without any error at runtime.
 # Usage: tests/test-frontmatter.sh   (exit 0 = clean)
 cd "$(dirname "$0")/.." || exit 1
+shopt -s nullglob
 python3 -I - skills/*/SKILL.md agents/*.md <<'PY'
 import re, sys
 # Field sets from code.claude.com/docs/en/skills and /sub-agents (checked 2026-12-15).
@@ -21,7 +22,12 @@ for p in sys.argv[1:]:
     t = open(p).read()
     m = re.match(r"---\n(.*?)\n---\n", t, re.S)
     if not m: err(p, "no frontmatter"); continue
-    fm = dict(re.findall(r"^([A-Za-z_-]+):\s*(.*)$", m.group(1), re.M))
+    fm, key = {}, None
+    for line in m.group(1).splitlines():  # flat YAML: "key: value" plus indented continuation lines
+        kv = re.match(r"([A-Za-z_-]+):\s*(.*)$", line)
+        if kv: key = kv.group(1); fm[key] = kv.group(2)
+        elif key and line[:1] in " \t": fm[key] += " " + line.strip()
+    fm = {k: v.strip().strip("'\"") for k, v in fm.items()}
     is_skill = p.endswith("SKILL.md")
     want = p.split("/")[-2] if is_skill else p.split("/")[-1][:-3]
     for k in fm.keys() - (SKILL if is_skill else AGENT): err(p, f"unknown field '{k}' (ignored at runtime)")

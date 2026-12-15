@@ -12,6 +12,7 @@ Evidence over READMEs. Clone and inspect; run it if you can; measure its cost.
 - Read the source for the claim that matters (e.g. "semantic search" → find the actual indexer). Note mismatches with the README.
 
 ## 2. Security review before running anything
+- Skills or plugins: run the `skill-scanner` skill on each skill dir first (static; flags injection, exfiltration, dangerous code). Its script misses concealment phrasing and broad `allowed-tools`, so still read SKILL.md bodies.
 - What does install execute? (`postinstall`, setup hooks, `curl | sh`, SessionStart hooks.) Hooks run on every session; read them.
 - What does it send where? (telemetry, remote APIs, LLM calls that spend usage, tokens it needs and their scopes.)
 - Pinning: prefer a commit SHA or a registry version over `@latest`/`main` for anything with hooks or credentials.
