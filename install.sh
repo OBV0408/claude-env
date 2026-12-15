@@ -3,13 +3,13 @@
 # - Backs up ~/.claude/settings.json and ~/.claude/CLAUDE.md before changing them.
 # - Merges settings.fragment.json (union of permission rules; never removes yours).
 # - Links skills/ and agents/ into ~/.claude (symlinks, so `git pull` updates them).
-# - Installs the vetted plugin set from the official marketplace, plus ponytail (third-party, MIT).
+# - Installs the vetted plugin set from the official marketplace, plus ponytail (third-party, MIT, pinned to v5.4.0 by commit).
 # Usage: ./install.sh [--no-plugins] [--copy]   (--copy: copy instead of symlink)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 PLUGINS=(superpowers serena playwright claude-md-management pyright-lsp session-report)
-EXTRA=("ponytail@ponytail DietrichGebert/ponytail")   # "plugin@marketplace github-repo"
+EXTRA=("ponytail@ponytail DietrichGebert/ponytail#4b36f09c2754e7663f93afe1ee8b79b684e59356")   # "plugin@marketplace owner/repo#commit" (v5.4.0)
 MODE=link; DO_PLUGINS=1
 for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; esac; done
 
@@ -28,7 +28,12 @@ def merge(a, b):
         elif isinstance(v, list) and isinstance(a.get(k), list): a[k] += [x for x in v if x not in a[k]]
         else: a.setdefault(k, v)
     return a
-json.dump(merge(cur, json.load(open(frag))), open(dst, "w"), indent=2)
+fr = json.load(open(frag))
+merged = merge(cur, fr)
+# Marketplace sources are ours to pin: the repo's entries replace any older ones (e.g. an unpinned ref).
+for k, v in fr.get("extraKnownMarketplaces", {}).items():
+    merged.setdefault("extraKnownMarketplaces", {})[k] = v
+json.dump(merged, open(dst, "w"), indent=2)
 print("settings merged ->", dst)
 PY
 
@@ -59,10 +64,21 @@ if ((DO_PLUGINS)) && command -v claude >/dev/null; then
     if claude plugin list 2>/dev/null | grep -q "$p@claude-plugins-official"; then echo "plugin $p: present"
     else claude plugin install "$p@claude-plugins-official" 2>&1 | tail -1; fi
   done
+  # Third-party marketplaces are pinned to a full commit id (tags can be moved); keep in sync with settings.fragment.json.
   for e in "${EXTRA[@]}"; do
-    read -r id repo <<<"$e"
-    claude plugin marketplace add "$repo" >/dev/null 2>&1 || true
-    if claude plugin list 2>/dev/null | grep -q "$id"; then echo "plugin $id: present"
+    read -r id src <<<"$e"
+    claude plugin marketplace add "$src" >/dev/null 2>&1 || true
+    if claude plugin list 2>/dev/null | grep -q "$id"; then
+      # Installed files from another commit (e.g. an older unpinned install): reinstall at the pin.
+      # `plugin update` compares versions only, and a reinstall drops plugin options, so save and restore them.
+      have=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(next((e.get("gitCommitSha") or "" for e in d["plugins"].get(sys.argv[2],[])), ""))' "$C/plugins/installed_plugins.json" "$id" 2>/dev/null || true)
+      if [[ "$src" == *#* && -n "$have" && "$have" != "${src##*#}" ]]; then
+        snap=$(mktemp); chmod 600 "$snap"
+        python3 -I "$HERE/scripts/plugin-options.py" save "$C" "$id" "$snap"
+        claude plugin uninstall "$id" --keep-data >/dev/null 2>&1; claude plugin install "$id" >/dev/null 2>&1
+        python3 -I "$HERE/scripts/plugin-options.py" restore "$C" "$id" "$snap"; rm -f "$snap"
+        echo "plugin $id: re-pinned ${have:0:7} -> $(cut -c1-7 <<<"${src##*#}") (options kept)"
+      else echo "plugin $id: present"; fi
     else claude plugin install "$id" 2>&1 | tail -1; fi
   done
 fi

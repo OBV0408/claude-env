@@ -26,3 +26,8 @@
 - Added env-audit/scripts/turn-cost.sh for paired per-turn token measurement.
 - Open: the setup script's fresh-container path is still unproven (this container was resumed, so it didn't run).
 - Fixed tool-evaluation/repo-health.sh: it only found hooks in files named hooks.json and missed Ponytail's (declared through plugin.json under other names). It now detects hook definitions by event name in any JSON file.
+
+## 2026-12-15 — Ponytail pinned
+- Pinned ponytail to v5.4.0 by full commit id (4b36f09), in install.sh (`owner/repo#commit`) and settings.fragment.json (`ref`). Its hooks run every session, and main moves fast (172 commits in 90 days).
+- install.sh: marketplace entries from the repo now replace older ones in settings; a plugin installed from another commit is reinstalled at the pin (`plugin update` only compares version numbers, and both say 5.4.0). Options and secrets are saved and restored around the reinstall (scripts/plugin-options.py), because a reinstall clears them.
+- Verified in throwaway homes: fresh install lands on 4b36f09; an old unpinned install (c018488) with options set moves to 4b36f09 with options and secret intact; reruns are no-ops; marketplace/plugin update leave the pin in place.
