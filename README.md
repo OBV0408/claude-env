@@ -11,7 +11,7 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 | Layer | What | Always-on cost |
 |---|---|---|
 | `CLAUDE.md` (user) | Operating principles, token discipline, safety rules. No procedures. | ~450 tok |
-| Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`: procedures + scripts, loaded on trigger | ~380 tok (descriptions) |
+| Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`, `owenview`: procedures + scripts, loaded on trigger | ~470 tok (descriptions) |
 | Agent | `researcher`: isolated multi-source research, returns a cited brief (Sonnet) | ~90 tok |
 | Plugins (official marketplace) | superpowers, serena, playwright, claude-md-management, pyright-lsp, session-report | ~1.1k tok + ~0.9k Superpowers SessionStart injection |
 | Plugin (third-party, MIT) | ponytail (DietrichGebert/ponytail): "lazy senior dev" ruleset (YAGNI, stdlib first, smallest diff) + `/ponytail-review`, `-audit`, `-debt`, `-gain`, `-help` | ~1k tok SessionStart injection + skill descriptions |

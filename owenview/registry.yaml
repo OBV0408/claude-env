@@ -1,0 +1,32 @@
+# OwenView environment registry: source of truth for what exists.
+# status: active | trial | archived | broken | unknown.  last_verified: date someone actually checked it.
+# Seeded 2026-12-15 from `claude plugin list`, `claude mcp list` and this repo.
+repos:
+  - id: repo.claude-env
+    purpose: Claude Code environment (skills, agents, guardrails, installer) and OwenView records
+    url: https://github.com/OBV0408/claude-env
+    status: active
+    last_verified: 2026-12-15
+skills:   # all in skills/, linked into ~/.claude/skills by install.sh
+  - {id: skill.owenview, purpose: supervisory routine and records, words: 626, status: trial, last_verified: 2026-12-15}
+  - {id: skill.env-audit, purpose: environment cost/overlap audit, words: 341, status: active, last_verified: 2026-12-15}
+  - {id: skill.github-ops, purpose: REST-only GitHub PR/CI/issue work, words: 388, status: active, last_verified: 2026-12-15}
+  - {id: skill.repo-orient, purpose: map an unfamiliar repo cheaply, words: 274, status: active, last_verified: 2026-12-15}
+  - {id: skill.tool-evaluation, purpose: vet a tool/plugin/repo before adopting, words: 345, status: active, last_verified: 2026-12-15}
+agents:
+  - {id: agent.researcher, file: agents/researcher.md, model: sonnet, purpose: multi-source research brief, status: active, last_verified: 2026-12-15}
+plugins:  # installed by install.sh; marketplace in parentheses
+  - {id: plugin.superpowers, source: claude-plugins-official, status: active}
+  - {id: plugin.serena, source: claude-plugins-official, provides: mcp.serena, status: active}
+  - {id: plugin.playwright, source: claude-plugins-official, provides: mcp.playwright, status: active}
+  - {id: plugin.claude-md-management, source: claude-plugins-official, status: active}
+  - {id: plugin.pyright-lsp, source: claude-plugins-official, status: active}
+  - {id: plugin.session-report, source: claude-plugins-official, note: only token-usage data source, status: active}
+  - {id: plugin.ponytail, source: DietrichGebert/ponytail, version: 5.4.0, cost: ~1k tokens per session and subagent, status: trial}
+mcp_servers:
+  - {id: mcp.serena, via: plugin.serena, status: unknown, note: "health not checked: folder not trusted in headless run"}
+  - {id: mcp.playwright, via: plugin.playwright, status: unknown, note: "health not checked: folder not trusted in headless run"}
+projects:
+  - {id: project.patrick, purpose: NBA props predictor (design stage), docs: docs/superpowers/specs/2026-12-14-patrick-*.md, status: design}
+automation:
+  - {id: auto.cloud-setup, purpose: cloud env setup script clones this repo and runs install.sh, status: active, last_verified: 2026-12-14}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15 — OwenView skill
+- Added `skills/owenview/` (on-demand, ~630-word SKILL.md) with the user's full master prompt kept verbatim in `references/master-prompt.md` (section titles marked as headings).
+- Added `owenview/` records: registry.yaml (seeded from the live environment), backlog.md, incidents.md, research.md, reports/.
+- Adjusted from the charter: CLAUDE.md safety rules win over "highest permissions"; no claim of between-session monitoring without a scheduled trigger; token metrics only from /context and session-report; no separate OwenView repo (claude-env is the environment repo); first run produces inventory + roadmap rather than all ten deliverables.
+- Cost: nothing always-on except the skill's one-line description.
+
 ## 2026-12-15 — Ponytail added
 - install.sh adds the `DietrichGebert/ponytail` marketplace and installs `ponytail@ponytail` (v5.4.0); settings.fragment.json registers the marketplace.
 - Verified: the installer stays idempotent (the second run reports it present); a headless session lists the ponytail skills and gets the "PONYTAIL MODE ACTIVE — level: full" injection.
