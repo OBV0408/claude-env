@@ -25,3 +25,4 @@
 - Fixed: install.sh never updated an existing ~/.claude/CLAUDE.md, so repo edits (Context7 removal) didn't reach it. It now updates unmodified copies of earlier versions (matched against git history) and keeps user-edited ones.
 - Added env-audit/scripts/turn-cost.sh for paired per-turn token measurement.
 - Open: the setup script's fresh-container path is still unproven (this container was resumed, so it didn't run).
+- Fixed tool-evaluation/repo-health.sh: it only found hooks in files named hooks.json and missed Ponytail's (declared through plugin.json under other names). It now detects hook definitions by event name in any JSON file.
