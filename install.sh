@@ -10,7 +10,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 PLUGINS=(superpowers serena playwright claude-md-management pyright-lsp session-report)
 EXTRA=("ponytail@ponytail DietrichGebert/ponytail")   # "plugin@marketplace github-repo"
-MODE=link; DO_PLUGINS=1
+MODE="link"; DO_PLUGINS=1
 for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; esac; done
 
 mkdir -p "$C/skills" "$C/agents" "$C/backups"
@@ -36,9 +36,11 @@ PY
 if [[ ! -f "$C/CLAUDE.md" ]]; then cp "$HERE/CLAUDE.md" "$C/CLAUDE.md"; echo "installed CLAUDE.md"
 elif ! cmp -s "$HERE/CLAUDE.md" "$C/CLAUDE.md"; then echo "NOTE: $C/CLAUDE.md exists and differs; kept yours (diff it against $HERE/CLAUDE.md)"; fi
 
+OWN="$C/.claude-env-owned"   # paths this installer created (lets --copy re-runs refresh them)
 place() { # src dst
-  if [[ -e "$2" && ! -L "$2" ]]; then echo "skip $2 (exists, not ours)"; return; fi
-  rm -f "$2"; if [[ $MODE == link ]]; then ln -s "$1" "$2"; else cp -r "$1" "$2"; fi
+  if [[ -e "$2" && ! -L "$2" ]] && ! grep -qxF "$2" "$OWN" 2>/dev/null; then echo "skip $2 (exists, not ours)"; return; fi
+  rm -rf "$2"; if [[ $MODE == link ]]; then ln -s "$1" "$2"; else cp -r "$1" "$2"; fi
+  grep -qxF "$2" "$OWN" 2>/dev/null || echo "$2" >>"$OWN"
 }
 for s in "$HERE"/skills/*/; do place "${s%/}" "$C/skills/$(basename "$s")"; done
 for a in "$HERE"/agents/*.md; do place "$a" "$C/agents/$(basename "$a")"; done
