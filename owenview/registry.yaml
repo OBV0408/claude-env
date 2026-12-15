@@ -40,4 +40,6 @@ automation:
   - {id: auto.env-weekly-check, purpose: "older read-only weekly environment check (Mon)", owner: environment, status: active, last_verified: 2026-12-15, note: "superseded by auto.owenview-weekly; candidate to disable"}
   - {id: auto.disabled-legacy, purpose: "3 disabled earlier email/Patrick scheduled tasks", status: archived, last_verified: 2026-12-15, note: "propose deletion after 2027-01-14 if still disabled"}
   - {id: auto.owenview-weekly, purpose: weekly OwenView routine in a fresh cloud session; opens a report PR, never merges, schedule: "Sun 02:42 UTC", trigger: trig_01KaLRJ4r55ZWYRzs5XPufqa, status: active, last_verified: 2026-12-15}
+  - {id: auto.owenview-daily, purpose: "daily CI/drift/trigger check in a fresh session; add_repo for GitHub; PR only on a fix", schedule: "13:27 UTC", trigger: trig_01QvSp12ZgXyQQSqvW6J9mZz, status: active, last_verified: 2026-12-15}
+  - {id: auto.owenview-sessions, purpose: "daily session-level watch bound to the setup session (fresh trigger sessions lack list_sessions)", schedule: "13:47 UTC", trigger: trig_01BpNrTPmxifvVx7Bj6dxXD5, status: active, last_verified: 2026-12-15}
   - {id: auto.cloud-setup, purpose: cloud env setup script clones this repo and runs install.sh, status: active, last_verified: 2026-12-14}
