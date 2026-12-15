@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15 — tests, test-runner agent, session-handoff
+- Added `tests/test-install.sh`; it found that `install.sh --copy` re-runs skipped their own copies. Fixed by recording installed paths in `~/.claude/.claude-env-owned`.
+- Added `tests/test-frontmatter.sh` and `.github/workflows/check.yml` (shellcheck + both tests). Fixed 3 shellcheck warnings.
+- Added agent `test-runner` (Haiku) and skill `session-handoff` (+`scripts/state.sh`). Both tested headless; see README Verification.
+- Survey of external skill packs and subagent practice: `docs/research/2026-12-15-skills-and-agents.md`. Nothing third-party installed.
+
 ## 2026-12-15 — Ponytail added
 - install.sh adds the `DietrichGebert/ponytail` marketplace and installs `ponytail@ponytail` (v5.4.0); settings.fragment.json registers the marketplace.
 - Verified: the installer stays idempotent (the second run reports it present); a headless session lists the ponytail skills and gets the "PONYTAIL MODE ACTIVE — level: full" injection.
