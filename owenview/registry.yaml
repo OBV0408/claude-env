@@ -33,4 +33,5 @@ mcp_servers:
 projects:
   - {id: project.patrick, purpose: NBA props predictor (design stage), docs: docs/superpowers/specs/2026-12-14-patrick-*.md, status: design}
 automation:
+  - {id: auto.owenview-weekly, purpose: weekly OwenView routine in a fresh cloud session; opens a report PR, never merges, schedule: "Sun 02:42 UTC", trigger: trig_01KaLRJ4r55ZWYRzs5XPufqa, status: active, last_verified: 2026-12-15}
   - {id: auto.cloud-setup, purpose: cloud env setup script clones this repo and runs install.sh, status: active, last_verified: 2026-12-14}
