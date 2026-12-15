@@ -14,6 +14,12 @@ You coordinate; workers read. Store: `scripts/emaildb.py` (SQLite at `$EMAIL_OPS
 **Ask first, naming the exact messages affected:** send, forward, reply-send, trash/delete, mark spam, unsubscribe, create calendar events, create filters/forwarding, share content, bulk label/archive changes (more than ~20 threads or any new label). After an approved action: execute, verify by re-reading state, then `$DB log ... --auth user_approved --result ok|failed`.
 Analysing must not change read state: use search/get tools only, never label UNREAD off.
 
+## Persistence (Google Drive)
+The container is ephemeral; the DB lives in Drive folder **"Email Ops (private)"** as dated `email-ops-db-<UTC stamp>.db.gz` snapshots (the Drive connector can't overwrite content, so each save is a new file; newest wins).
+- **Start of session:** Drive `search_files` `title contains 'email-ops-db' and mimeType = 'application/gzip'`, orderBy `modifiedTime desc` → `download_file_content` (saved to a tool-results path, not into context) → `$DB restore <path> --force`.
+- **End of any session that changed the DB:** `$DB snapshot <scratchpad>/email-ops-db.db.gz` → `sha256sum` → Drive `create_file` into that folder with `base64Content` = `sha256:<hex>:<abs path>` (file must be under the scratchpad or working dir), `contentMimeType` application/gzip, `disableConversionToGoogleType` true. Confirm the returned `fileSize` matches.
+- Keep the newest ~10 snapshots; propose trashing older ones to the user (deletion needs approval).
+
 ## Workflows
 
 **Incremental sync (default for "check my email" / scheduled runs)**

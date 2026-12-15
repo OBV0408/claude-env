@@ -20,9 +20,11 @@ Commands
   task-set TASK_ID STATUS      open | waiting | done | cancelled   (user-confirmed only)
   correct EMAIL_ID FIELD VALUE record a user correction; locks the email from re-classification
   log ACTION TARGET REASON [--prev P] [--new N] [--auth A] [--result R]
+  log-jsonl FILE [--auth A]    bulk-ingest a worker's JSONL action log
   audit [--limit N]            show audit trail
   report [--out FILE]          daily intelligence report (markdown)
   stats                        row counts per table
+  snapshot OUT.gz / restore IN.gz [--force]   portable backup (Drive)
   sync-get KEY / sync-set KEY VALUE   incremental-sync cursor
 """
 import argparse, json, os, signal, sqlite3, sys, datetime as dt
@@ -302,6 +304,19 @@ def cmd_correct(a):
 def cmd_log(a):
     c = connect(); log(c, a.action, a.target, a.reason, a.prev, a.new, a.auth, a.result); c.commit(); print("ok")
 
+def cmd_log_jsonl(a):
+    """Ingest a worker's JSONL action log: {ts,action,target,rule,added,removed,result}."""
+    c = connect(); n = 0
+    for line in open(a.file):
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        c.execute("INSERT INTO audit(ts,action,target,reason,previous_state,new_state,authorization,result)"
+                  " VALUES(?,?,?,?,?,?,?,?)", (r.get("ts") or NOW(), r.get("action"), r.get("target"),
+                  r.get("rule"), J(r.get("removed")), J(r.get("added")), a.auth, r.get("result", "ok")))
+        n += 1
+    c.commit(); print(f"logged {n}")
+
 def cmd_audit(a):
     show(connect().execute("SELECT * FROM audit ORDER BY id DESC LIMIT ?", (a.limit,)),
          ["ts", "action", "target", "authorization", "result", "reason", "previous_state", "new_state"])
@@ -358,6 +373,28 @@ def cmd_report(a):
     else:
         print(text)
 
+def cmd_snapshot(a):
+    """VACUUM + gzip the DB to a file (for upload to Drive)."""
+    import gzip, shutil, tempfile
+    c = connect(); c.commit()
+    tmp = Path(tempfile.mkdtemp()) / "v.db"
+    c.execute(f"VACUUM INTO '{tmp}'"); c.close()
+    with open(tmp, "rb") as src, gzip.open(a.out, "wb", 9) as dst:
+        shutil.copyfileobj(src, dst)
+    print(a.out)
+
+def cmd_restore(a):
+    """Replace the local DB with a gzip snapshot; refuses to overwrite a newer local DB unless --force."""
+    import gzip, shutil
+    if DB.exists() and not a.force:
+        sys.exit(f"{DB} exists; pass --force to replace it (a .bak copy is kept)")
+    if DB.exists():
+        shutil.copy2(DB, DB.with_suffix(".db.bak"))
+    DB.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(a.file, "rb") as src, open(DB, "wb") as dst:
+        shutil.copyfileobj(src, dst)
+    c = connect(); log(c, "restore", a.file, "restored from snapshot"); c.commit(); cmd_stats(a)
+
 def cmd_sync_get(a):
     r = connect().execute("SELECT value FROM sync_state WHERE key=?", (a.key,)).fetchone()
     print(r["value"] if r else "")
@@ -387,9 +424,12 @@ def main():
     for o in ("prev", "new", "auth", "result"):
         x.add_argument(f"--{o}")
     x.set_defaults(f=cmd_log, auth="auto", result="ok")
+    x = s.add_parser("log-jsonl"); x.add_argument("file"); x.add_argument("--auth", default="user_approved"); x.set_defaults(f=cmd_log_jsonl)
     x = s.add_parser("audit"); x.add_argument("--limit", type=int, default=30); x.set_defaults(f=cmd_audit)
     s.add_parser("stats").set_defaults(f=cmd_stats)
     x = s.add_parser("report"); x.add_argument("--out"); x.set_defaults(f=cmd_report)
+    x = s.add_parser("snapshot"); x.add_argument("out"); x.set_defaults(f=cmd_snapshot)
+    x = s.add_parser("restore"); x.add_argument("file"); x.add_argument("--force", action="store_true"); x.set_defaults(f=cmd_restore)
     x = s.add_parser("sync-get"); x.add_argument("key"); x.set_defaults(f=cmd_sync_get)
     x = s.add_parser("sync-set"); x.add_argument("key"); x.add_argument("value"); x.set_defaults(f=cmd_sync_set)
     a = p.parse_args(); a.f(a)
