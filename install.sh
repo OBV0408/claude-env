@@ -3,12 +3,13 @@
 # - Backs up ~/.claude/settings.json and ~/.claude/CLAUDE.md before changing them.
 # - Merges settings.fragment.json (union of permission rules; never removes yours).
 # - Links skills/ and agents/ into ~/.claude (symlinks, so `git pull` updates them).
-# - Installs the vetted plugin set from the official marketplace.
+# - Installs the vetted plugin set from the official marketplace, plus ponytail (third-party, MIT).
 # Usage: ./install.sh [--no-plugins] [--copy]   (--copy: copy instead of symlink)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 PLUGINS=(superpowers serena playwright claude-md-management pyright-lsp session-report)
+EXTRA=("ponytail@ponytail DietrichGebert/ponytail")   # "plugin@marketplace github-repo"
 MODE=link; DO_PLUGINS=1
 for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; esac; done
 
@@ -48,6 +49,12 @@ if ((DO_PLUGINS)) && command -v claude >/dev/null; then
   for p in "${PLUGINS[@]}"; do
     if claude plugin list 2>/dev/null | grep -q "$p@claude-plugins-official"; then echo "plugin $p: present"
     else claude plugin install "$p@claude-plugins-official" 2>&1 | tail -1; fi
+  done
+  for e in "${EXTRA[@]}"; do
+    read -r id repo <<<"$e"
+    claude plugin marketplace add "$repo" >/dev/null 2>&1 || true
+    if claude plugin list 2>/dev/null | grep -q "$id"; then echo "plugin $id: present"
+    else claude plugin install "$id" 2>&1 | tail -1; fi
   done
 fi
 echo "done. Verify with: claude mcp list"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 — Ponytail added
+- install.sh adds the `DietrichGebert/ponytail` marketplace and installs `ponytail@ponytail` (v5.4.0); settings.fragment.json registers the marketplace.
+- Verified: the installer stays idempotent (the second run reports it present); a headless session lists the ponytail skills and gets the "PONYTAIL MODE ACTIVE — level: full" injection.
+- Cost: ~3.9 KB (~1k tok) injected at SessionStart and into every subagent.
+
 ## 2026-12-14 — initial audit
 - Added skills: repo-orient, github-ops (REST-only), tool-evaluation, env-audit; agent: researcher.
 - Plugins kept: superpowers, serena, playwright, context7, claude-md-management, pyright-lsp, session-report.

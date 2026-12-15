@@ -14,6 +14,7 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 | Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`: procedures + scripts, loaded on trigger | ~380 tok (descriptions) |
 | Agent | `researcher`: isolated multi-source research, returns a cited brief (Sonnet) | ~90 tok |
 | Plugins (official marketplace) | superpowers, serena, playwright, claude-md-management, pyright-lsp, session-report | ~1.1k tok + ~0.9k Superpowers SessionStart injection |
+| Plugin (third-party, MIT) | ponytail (DietrichGebert/ponytail): "lazy senior dev" ruleset (YAGNI, stdlib first, smallest diff) + `/ponytail-review`, `-audit`, `-debt`, `-gain`, `-help` | ~1k tok SessionStart injection + skill descriptions |
 | Permissions | `ask` on force-push, hard reset, branch -D, PR merge, repo/release delete, secrets, DELETE calls; `deny` reading .env/keys | 0 |
 
 Built-ins already cover code review (`/code-review`), security review (`/security-review`), skill authoring (`skill-creator`), and narrative research reports (`deep-research`), so this repo doesn't duplicate them.
@@ -38,6 +39,8 @@ Built-ins already cover code review (`/code-review`), security review (`/securit
 - **GitHub MCP server: not in the cloud default.** Cloud sessions already get GitHub through `gh api` (REST; GraphQL is blocked there) once GitHub is connected. Locally, add it with a fine-grained PAT (`claude plugin install github@claude-plugins-official`).
 - **Matt Pocock skills: optional cherry-picks** (`grill-me`, `to-spec`, `improve-codebase-architecture`, `teach`). Good for design thinking and learning; overlaps Superpowers' brainstorming/planning.
 - **Claude Code Action: per repository**, not global. Add `.github/workflows/claude.yml` (via `/install-github-app` locally) where you want @claude on PRs and issues.
+
+- **Ponytail: installed (2026-12-15).** Reviewed before installing: MIT; its hooks are local Node scripts (SessionStart/SubagentStart inject the ruleset, UserPromptSubmit tracks the mode level); the only network call is an opt-in webhook (empty by default). It writes a per-project task ledger to `~/.config/ponytail/band/` after each turn by default. Turn that off with `/plugin configure ponytail@ponytail`. Switch levels with `/ponytail lite|full|ultra`.
 
 ## Maintenance
 Run the `env-audit` skill monthly. Record changes in `CHANGELOG.md`.
