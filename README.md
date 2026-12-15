@@ -11,13 +11,15 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 | Layer | What | Always-on cost |
 |---|---|---|
 | `CLAUDE.md` (user) | Operating principles, token discipline, safety rules. No procedures. | ~450 tok |
-| Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`: procedures + scripts, loaded on trigger | ~380 tok (descriptions) |
-| Agent | `researcher`: isolated multi-source research, returns a cited brief (Sonnet) | ~90 tok |
+| Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`, `session-handoff`, `owenview`: procedures + scripts, loaded on trigger | ~590 tok (descriptions) |
+| Vendored skills (getsentry/skills @ c6bfe45, Apache-2.0, unmodified) | `skill-scanner` (security scan of a skill before installing), `gha-security-review` (GitHub Actions exploitation review) | ~175 tok |
+| Agents | `researcher`: isolated multi-source research, returns a cited brief (Sonnet). `test-runner`: runs noisy tests/builds, returns only failures (Haiku) | ~170 tok |
+| Tests / CI | `tests/test-install.sh` (installer in a throwaway config dir), `tests/test-frontmatter.sh` (catches silently-ignored frontmatter typos), shellcheck; run by `.github/workflows/check.yml` | 0 |
 | Plugins (official marketplace) | superpowers, serena, playwright, claude-md-management, pyright-lsp, session-report | Superpowers ~2.1k measured (descriptions + SessionStart injection); MCP tool names ~0.7k; others ~0.25k |
 | Plugin (third-party, MIT) | ponytail (DietrichGebert/ponytail): "lazy senior dev" ruleset (YAGNI, stdlib first, smallest diff) + `/ponytail-review`, `-audit`, `-debt`, `-gain`, `-help` | ~1k tok SessionStart injection + skill descriptions |
 | Permissions | `ask` on force-push, hard reset, branch -D, PR merge, repo/release delete, secrets, DELETE calls; `deny` reading .env/keys | 0 |
 
-**Measured total (2026-12-15):** ~4.5k input tokens per turn on top of Claude Code's own baseline (paired runs: +4.4k and +4.6k for a one-line question, with vs. without everything here; measured before Ponytail was added, which brings its own ~1k SessionStart injection). Claude Code's own baseline drifts between runs (25k→29k within an hour), so only compare paired measurements; `env-audit` has a script.
+**Measured (2026-12-15, `turn-cost.sh`, paired runs):** 32,201 input tokens per turn with everything installed; this repo's skills and agents account for 1,367 of them, and all skills (incl. plugins and org-synced) ≈ 4.1k. Claude Code's own baseline drifts between runs (25k→29k within an hour earlier the same day), so only compare paired measurements. Details: `owenview/reports/2026-12-15.md`.
 
 Built-ins already cover code review (`/code-review`), security review (`/security-review`), skill authoring (`skill-creator`), and narrative research reports (`deep-research`), so this repo doesn't duplicate them.
 
@@ -32,7 +34,10 @@ Built-ins already cover code review (`/code-review`), security review (`/securit
 | Skill triggering | verified | 6/6 headless prompts (5 positive, 1 negative control) picked the intended skill |
 | `orient.sh`, `repo-health.sh` | verified | run on github-mcp-server, serena, superpowers |
 | `pr-context.sh`, `ci-failures.sh` | logic verified on fixtures | no live GitHub access in the test session |
-| `install.sh` | verified | ran twice; no duplicate rules; symlinks |
+| `install.sh` | verified | `tests/test-install.sh`: 20 checks incl. merge, backups, idempotency, `--copy` refresh (2026-12-15) |
+| `test-runner` agent | verified | headless pass + planted-failure runs, ~$0.04 each; needs commands allowed verbatim (2026-12-15) |
+| `skill-scanner`, `gha-security-review` | verified | 5/5 routing prompts incl. a `tool-evaluation` control; scanner flagged a planted malicious skill (2026-12-15) |
+| `session-handoff` triggering | verified | 4/4 headless prompts (3 positive, 1 negative) (2026-12-15) |
 
 ## Decisions and why
 
@@ -45,4 +50,6 @@ Built-ins already cover code review (`/code-review`), security review (`/securit
 - **Ponytail: installed (2026-12-15).** Reviewed before installing: MIT; its hooks are local Node scripts (SessionStart/SubagentStart inject the ruleset, UserPromptSubmit tracks the mode level); the only network call is an opt-in webhook (empty by default). It writes a per-project task ledger to `~/.config/ponytail/band/` after each turn by default. Turn that off with `/plugin configure ponytail@ponytail`. Switch levels with `/ponytail lite|full|ultra`. **Pinned to v5.4.0 by commit `4b36f09`** (a tag can be moved; a commit can't), so updates and refreshes don't change it. To upgrade: review the new release with the `tool-evaluation` skill, then change the commit id in both `install.sh` (`EXTRA`) and `settings.fragment.json` (`ref`). The installer reinstalls any copy from another commit and keeps your Ponytail options.
 
 ## Maintenance
+Before committing: `shellcheck -S warning install.sh tests/*.sh skills/*/scripts/*.sh && bash tests/test-install.sh && bash tests/test-frontmatter.sh`. Research notes live in `docs/research/`.
+
 Run the `env-audit` skill monthly. Record changes in `CHANGELOG.md`.

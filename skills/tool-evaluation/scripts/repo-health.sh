@@ -6,13 +6,13 @@ R=${1:?OWNER/REPO}
 D=$(mktemp -d "${TMPDIR:-/tmp}/repo-health.XXXXXX")
 git clone -q --filter=blob:none --shallow-since="1 year ago" "https://github.com/$R" "$D/r" 2>/dev/null \
   || git clone -q --depth 50 "https://github.com/$R" "$D/r" || { echo "clone failed"; exit 1; }
-cd "$D/r"
+cd "$D/r" || exit 1
 
 echo "## $R"
 echo "last commit: $(git log -1 --format='%cs (%cr)')"
 echo "commits in last 90 days: $(git log --since='90 days ago' --oneline | wc -l)   (history may be truncated)"
 echo "distinct authors in fetched history: $(git log --format='%ae' | sort -u | wc -l)"
-lic=$(ls | grep -iE '^(licen[sc]e|copying)' | head -1)
+lic=$(find . -maxdepth 1 -type f -iregex './\(licen[sc]e\|copying\).*' -printf '%f\n' | head -1)
 echo "license: ${lic:-NONE FOUND} $( [[ -n $lic ]] && head -3 "$lic" | tr -s ' \n' ' ' | cut -c1-70)"
 echo "tags (latest 3): $(git ls-remote --tags --refs origin 2>/dev/null | awk -F/ '{print $NF}' | sort -V | tail -3 | tr '\n' ' ')"
 

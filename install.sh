@@ -10,7 +10,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 PLUGINS=(superpowers serena playwright claude-md-management pyright-lsp session-report)
 EXTRA=("ponytail@ponytail DietrichGebert/ponytail#4b36f09c2754e7663f93afe1ee8b79b684e59356")   # "plugin@marketplace owner/repo#commit" (v5.4.0)
-MODE=link; DO_PLUGINS=1
+MODE="link"; DO_PLUGINS=1
 for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; esac; done
 
 mkdir -p "$C/skills" "$C/agents" "$C/backups"
@@ -50,9 +50,12 @@ elif cmp -s "$HERE/CLAUDE.md" "$C/CLAUDE.md"; then :
 elif ours_before "$C/CLAUDE.md"; then cp "$HERE/CLAUDE.md" "$C/CLAUDE.md"; echo "updated CLAUDE.md (previous copy in $C/backups)"
 else echo "NOTE: $C/CLAUDE.md has your own edits; kept it (diff it against $HERE/CLAUDE.md)"; fi
 
+OWN="$C/.claude-env-owned"   # paths this installer created (lets --copy re-runs refresh them)
 place() { # src dst
-  if [[ -e "$2" && ! -L "$2" ]]; then echo "skip $2 (exists, not ours)"; return; fi
-  rm -f "$2"; if [[ $MODE == link ]]; then ln -s "$1" "$2"; else cp -r "$1" "$2"; fi
+  if [[ -e "$2" && ! -L "$2" ]] && ! grep -qxF "$2" "$OWN" 2>/dev/null; then echo "skip $2 (exists, not ours)"; return; fi
+  if [[ -e "$2" && ! -L "$2" ]]; then mv "$2" "$C/backups/$(basename "$2").$ts"; else rm -f "$2"; fi
+  if [[ $MODE == link ]]; then ln -s "$1" "$2"; else cp -r "$1" "$2"; fi
+  grep -qxF "$2" "$OWN" 2>/dev/null || echo "$2" >>"$OWN"
 }
 for s in "$HERE"/skills/*/; do place "${s%/}" "$C/skills/$(basename "$s")"; done
 for a in "$HERE"/agents/*.md; do place "$a" "$C/agents/$(basename "$a")"; done
@@ -62,7 +65,7 @@ if ((DO_PLUGINS)) && command -v claude >/dev/null; then
   claude plugin marketplace add anthropics/claude-plugins-official >/dev/null 2>&1 || true
   for p in "${PLUGINS[@]}"; do
     if claude plugin list 2>/dev/null | grep -q "$p@claude-plugins-official"; then echo "plugin $p: present"
-    else claude plugin install "$p@claude-plugins-official" 2>&1 | tail -1; fi
+    else claude plugin install "$p@claude-plugins-official" 2>&1 | tail -1 || echo "WARN: $p install failed; re-run install.sh"; fi
   done
   # Third-party marketplaces are pinned to a full commit id (tags can be moved); keep in sync with settings.fragment.json.
   for e in "${EXTRA[@]}"; do
@@ -72,14 +75,18 @@ if ((DO_PLUGINS)) && command -v claude >/dev/null; then
       # Installed files from another commit (e.g. an older unpinned install): reinstall at the pin.
       # `plugin update` compares versions only, and a reinstall drops plugin options, so save and restore them.
       have=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(next((e.get("gitCommitSha") or "" for e in d["plugins"].get(sys.argv[2],[])), ""))' "$C/plugins/installed_plugins.json" "$id" 2>/dev/null || true)
-      if [[ "$src" == *#* && -n "$have" && "$have" != "${src##*#}" ]]; then
+      repo=${src%%#*}
+      if [[ "$src" == *#* && -n "$have" && "$have" != "${src##*#}" ]] && ! git ls-remote --exit-code "https://github.com/$repo" HEAD >/dev/null 2>&1; then
+        echo "WARN: can't reach $repo; $id stays at ${have:0:7} (re-run install.sh later)"
+      elif [[ "$src" == *#* && -n "$have" && "$have" != "${src##*#}" ]]; then
         snap=$(mktemp); chmod 600 "$snap"
         python3 -I "$HERE/scripts/plugin-options.py" save "$C" "$id" "$snap"
-        claude plugin uninstall "$id" --keep-data >/dev/null 2>&1; claude plugin install "$id" >/dev/null 2>&1
+        claude plugin uninstall "$id" --keep-data >/dev/null 2>&1 || true
+        claude plugin install "$id" >/dev/null 2>&1 || echo "WARN: reinstall of $id failed; re-run install.sh (options saved and restored below)"
         python3 -I "$HERE/scripts/plugin-options.py" restore "$C" "$id" "$snap"; rm -f "$snap"
         echo "plugin $id: re-pinned ${have:0:7} -> $(cut -c1-7 <<<"${src##*#}") (options kept)"
       else echo "plugin $id: present"; fi
-    else claude plugin install "$id" 2>&1 | tail -1; fi
+    else claude plugin install "$id" 2>&1 | tail -1 || echo "WARN: $id install failed; re-run install.sh"; fi
   done
 fi
 echo "done. Verify with: claude mcp list"
