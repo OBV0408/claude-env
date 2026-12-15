@@ -1,0 +1,14 @@
+name: check
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -S warning install.sh tests/*.sh skills/*/scripts/*.sh
+      - name: installer test
+        run: bash tests/test-install.sh
+      - name: frontmatter
+        run: bash tests/test-frontmatter.sh
