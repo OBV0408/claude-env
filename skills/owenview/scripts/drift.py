@@ -98,6 +98,17 @@ def main():
         for s in sorted(repo_skills - linked):
             if reg_skills.get(s, {}).get("status") not in ("archived", "retired"):
                 drift.append(f"repo skill not installed in {cfg}/skills: {s} (run install.sh)")
+        # Pinned MCP servers: the user-scope config must contain the registry's pin string.
+        cj = cfg / ".claude.json" if os.environ.get("CLAUDE_CONFIG_DIR") else pathlib.Path.home() / ".claude.json"
+        try:
+            servers = json.loads(cj.read_text()).get("mcpServers", {})
+        except (OSError, ValueError):
+            servers = {}
+        for m, e in sorted(ids("mcp_servers", "mcp.").items()):
+            if e.get("pin") and e.get("status") not in ("archived", "retired"):
+                conf = servers.get(m)
+                if conf is None: drift.append(f"mcp.{m} not in user MCP config {cj} (run install.sh)")
+                elif e["pin"] not in json.dumps(conf): drift.append(f"mcp.{m} not pinned to {e['pin']}: {json.dumps(conf)[:120]}")
         agents_dir = cfg / "agents"
         live_agents = {p.stem for p in agents_dir.glob("*.md")} if agents_dir.is_dir() else set()
         for g in sorted(repo_agents - live_agents): drift.append(f"repo agent not installed in {agents_dir}: {g} (run install.sh)")
