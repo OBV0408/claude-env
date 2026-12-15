@@ -15,6 +15,7 @@ Scope: what to add to this setup beyond what it has (see README "Architecture").
 | `test-runner` agent, headless, default permissions | Blocked: pipes/redirects and `/tmp` paths need approval. Agent correctly refused to bypass. **Fix:** run plain commands. |
 | Same, scoped `--allowedTools` | Pass path: 3/3 CI steps, 2 turns, ~$0.04. |
 | Planted bad agent file | First run blocked: agent rewrote the command to an absolute path, which didn't match the allow rule (rules match literal text). After telling it to run commands verbatim: both errors reported with `file:line`, ~$0.04. |
+| Auto-delegation: "run the tests" with `test-runner` installed | 0/2 prompts delegated (Claude ran the small suite inline, which is cheaper here). With "Use proactively" in the description: 1/2. Auto-routing is unreliable; ask for it by name ("use test-runner") on big suites. |
 | `session-handoff` trigger test (3 positive, 1 negative) | 4/4 correct. |
 | `install.sh` test harness | Found a real bug: `--copy` re-runs never refreshed their own copies. Fixed. |
 | Sentry `gha-security-review` checklist, applied by reading to `check.yml` | Clean (push/pull_request only, `contents: read`, no secrets, no untrusted expressions, first-party action on tag). |
