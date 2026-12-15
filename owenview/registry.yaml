@@ -21,15 +21,15 @@ agents:
   - {id: agent.test-runner, file: agents/test-runner.md, model: haiku, purpose: run noisy tests/builds, return only failures, status: active, last_verified: 2026-12-15, note: "auto-delegation unreliable (0-1/2); ask by name"}
 plugins:  # installed by install.sh; marketplace in parentheses
   - {id: plugin.superpowers, source: claude-plugins-official, status: active}
-  - {id: plugin.serena, source: claude-plugins-official, provides: mcp.serena, status: active}
-  - {id: plugin.playwright, source: claude-plugins-official, provides: mcp.playwright, status: active}
+  - {id: plugin.serena, source: claude-plugins-official, status: retired, note: "2026-12-15: replaced by pinned user-scope mcp.serena (plugin ran git HEAD)"}
+  - {id: plugin.playwright, source: claude-plugins-official, status: retired, note: "2026-12-15: replaced by pinned user-scope mcp.playwright (plugin ran @latest)"}
   - {id: plugin.claude-md-management, source: claude-plugins-official, status: active}
   - {id: plugin.pyright-lsp, source: claude-plugins-official, status: active}
   - {id: plugin.session-report, source: claude-plugins-official, note: only token-usage data source, status: active}
   - {id: plugin.ponytail, source: DietrichGebert/ponytail, version: 5.4.0, sha: 4b36f09c2754e7663f93afe1ee8b79b684e59356, pinned_in: "install.sh + settings.fragment.json (v5.4.0 tag commit)", cost: ~1k tokens per session and subagent, status: trial}
 mcp_servers:
-  - {id: mcp.serena, via: plugin.serena, status: unknown, note: "health not checked: folder not trusted in headless run"}
-  - {id: mcp.playwright, via: plugin.playwright, status: unknown, note: "health not checked: folder not trusted in headless run"}
+  - {id: mcp.serena, via: user-scope config (install.sh), pin: 15c49a362957deeb31adacabe482ec1e32b1667c, version: 2.1.1.dev0, status: active, last_verified: 2026-12-15}
+  - {id: mcp.playwright, via: user-scope config (install.sh), pin: "@playwright/mcp@0.0.87", status: active, last_verified: 2026-12-15}
 projects:
   - {id: project.patrick, purpose: NBA props predictor (design stage), docs: docs/superpowers/specs/2026-12-14-patrick-*.md, status: design}
 automation:

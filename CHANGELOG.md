@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15 — Serena and Playwright MCP servers pinned
+- `install.sh` adds user-scope MCP servers pinned to what was running: Serena `git+https://github.com/oraios/serena@15c49a3…` (2.1.1.dev0) and `@playwright/mcp@0.0.87`; then uninstalls the official `serena`/`playwright` plugins, which only carried those servers unpinned. Idempotent; backs up `.claude.json` first; re-pins a changed entry.
+- Tool names change to `mcp__serena__*` / `mcp__playwright__*` (nothing in this repo referenced the old names).
+- `drift.py --live` checks each registry `mcp.*` pin against the user MCP config.
+- Verified: migration from both plugins in a throwaway config, second run no-op, this container migrated (drift 0), and a fresh headless session connected both servers and used one tool from each.
+
 ## 2026-12-15 — review fixes
 - Security: vendored `skill-scanner` and `gha-security-review` no longer pre-approve Bash/Task via `allowed-tools` (they read untrusted content). Recorded as a local modification in each SOURCE.md.
 - install.sh: pinned `ref` from the fragment overrides the user's old ref (sha bumps now propagate); re-pin only removes the marketplace when the repo is reachable; a failed plugin install warns instead of aborting; replaced `--copy` skills are moved to `backups/` instead of deleted. New installer tests cover these.

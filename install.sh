@@ -8,7 +8,11 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-PLUGINS=(superpowers serena playwright claude-md-management pyright-lsp session-report)
+PLUGINS=(superpowers claude-md-management pyright-lsp session-report)
+# MCP servers, pinned (the official serena/playwright plugins run `@latest` / git HEAD). Upgrade: bump here after review.
+MCP=('serena {"type":"stdio","command":"uvx","args":["--from","git+https://github.com/oraios/serena@15c49a362957deeb31adacabe482ec1e32b1667c","serena","start-mcp-server"]}'
+     'playwright {"type":"stdio","command":"npx","args":["@playwright/mcp@0.0.87"]}')
+CJ="${CLAUDE_CONFIG_DIR:+$C/.claude.json}"; CJ="${CJ:-$HOME/.claude.json}"   # where user-scope MCP servers live
 EXTRA=("ponytail@ponytail DietrichGebert/ponytail#4b36f09c2754e7663f93afe1ee8b79b684e59356")   # "plugin@marketplace owner/repo#commit" (v5.4.0)
 MODE="link"; DO_PLUGINS=1
 for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; esac; done
@@ -16,6 +20,7 @@ for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; es
 mkdir -p "$C/skills" "$C/agents" "$C/backups"
 ts=$(date +%Y%m%d-%H%M%S)
 for f in settings.json CLAUDE.md; do [[ -f "$C/$f" ]] && cp -a "$C/$f" "$C/backups/$f.$ts"; done
+[[ -f "$CJ" ]] && cp -a "$CJ" "$C/backups/claude.json.$ts"
 
 # Merge settings: dicts merge recursively, lists are unioned, existing scalars win.
 python3 -I - "$C/settings.json" "$HERE/settings.fragment.json" <<'PY'
@@ -87,6 +92,23 @@ if ((DO_PLUGINS)) && command -v claude >/dev/null; then
         echo "plugin $id: re-pinned ${have:0:7} -> $(cut -c1-7 <<<"${src##*#}") (options kept)"
       else echo "plugin $id: present"; fi
     else claude plugin install "$id" 2>&1 | tail -1 || echo "WARN: $id install failed; re-run install.sh"; fi
+  done
+  mcpjson() { python3 -I -c 'import json,sys
+d = json.load(open(sys.argv[1])).get("mcpServers", {}).get(sys.argv[2]) if sys.argv[2] else json.loads(sys.argv[3])
+print(json.dumps(d, sort_keys=True))' "$@" 2>/dev/null || echo null; }
+  for m in "${MCP[@]}"; do
+    name=${m%% *}; json=${m#* }
+    cur=$(mcpjson "$CJ" "$name"); want=$(mcpjson /dev/null "" "$json")
+    if [[ $cur == "$want" ]]; then echo "mcp $name: pinned"
+    else
+      [[ $cur != null ]] && claude mcp remove --scope user "$name" >/dev/null 2>&1
+      claude mcp add-json --scope user "$name" "$json" >/dev/null 2>&1 || echo "WARN: adding mcp $name failed; re-run install.sh"
+      [[ $(mcpjson "$CJ" "$name") == "$want" ]] && echo "mcp $name: pinned (was: ${cur:0:60})"
+    fi
+    # Retire the unpinned plugin that also provided this server, once ours is in place.
+    if [[ $(mcpjson "$CJ" "$name") == "$want" ]] && claude plugin list 2>/dev/null | grep -q "$name@claude-plugins-official"; then
+      claude plugin uninstall "$name@claude-plugins-official" >/dev/null 2>&1 && echo "plugin $name: removed (replaced by pinned mcp $name)"
+    fi
   done
 fi
 echo "done. Verify with: claude mcp list"
