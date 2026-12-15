@@ -33,5 +33,12 @@ mcp_servers:
 projects:
   - {id: project.patrick, purpose: NBA props predictor (design stage), docs: docs/superpowers/specs/2026-12-14-patrick-*.md, status: design}
 automation:
-  - {id: auto.owenview-weekly, purpose: weekly OwenView routine in a fresh cloud session; opens a report PR, never merges, schedule: "Sun 02:42 UTC", trigger: trig_01KaLRJ4r55ZWYRzs5XPufqa, status: active, last_verified: 2026-12-15}
+  # Other agents' scheduled tasks (owned by their own sessions; OwenView watches, does not edit). Names only — repo is public.
+  - {id: auto.patrick-weekly-review, purpose: "Patrick weekly review + surgical fixes (Mon)", owner: patrick, status: active, last_verified: 2026-12-15}
+  - {id: auto.patrick-weekly-summary, purpose: "Patrick weekly summary report (Mon, persistent session)", owner: patrick, status: active, last_verified: 2026-12-15, note: "overlaps auto.patrick-weekly-review (both write the weekly report)"}
+  - {id: auto.email-daily, purpose: "daily email organization run", owner: email, status: active, last_verified: 2026-12-15, evidence: "last run succeeded"}
+  - {id: auto.env-weekly-check, purpose: "older read-only weekly environment check (Mon)", owner: environment, status: active, last_verified: 2026-12-15, note: "superseded by auto.owenview-weekly; candidate to disable"}
+  - {id: auto.disabled-legacy, purpose: "3 disabled earlier email/Patrick scheduled tasks", status: archived, last_verified: 2026-12-15, note: "propose deletion after 2027-01-14 if still disabled"}
+  - {id: auto.owenview-weekly, purpose: "weekly deep pass bound to the setup session; report PR, never merges", schedule: "Sun 02:42 UTC", trigger: trig_01JquYU2z76oTTF7YPGCrPb4, status: active, last_verified: 2026-12-15, note: "fresh-session version trig_01KaLRJ4r55ZWYRzs5XPufqa disabled"}
+  - {id: auto.owenview-daily, purpose: "daily CI/drift/tests + read-only session and task supervision, bound to the setup session; PR only on a fix", schedule: "13:47 UTC", trigger: trig_01BpNrTPmxifvVx7Bj6dxXD5, status: active, last_verified: 2026-12-15, note: "fresh-session version trig_01QvSp12ZgXyQQSqvW6J9mZz disabled"}
   - {id: auto.cloud-setup, purpose: cloud env setup script clones this repo and runs install.sh, status: active, last_verified: 2026-12-14}

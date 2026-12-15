@@ -7,3 +7,7 @@ Sources: see `docs/research/2026-12-15-skills-and-agents.md` (Anthropic skill be
 
 ## Per-turn token cost — 2026-12-15
 Source: `skills/env-audit/scripts/turn-cost.sh`, paired runs in one container. · Findings: 32,201 tokens/turn total; this repo's skills+agents 1,367; all skills ≈ 4.1k. · Confidence: high (identical repeat runs; paired). · Changed: no cut yet; ponytail decision queued (backlog 5).
+
+## 2026-12-15 — Tools in scheduled-task sessions
+- **Observed (verified):** the inbox-cleaner scheduled task stores `mcp_connections`, including Claude_Code_Remote. OwenView's fresh-session tasks stored none, and their runs lacked `list_sessions` and GitHub access.
+- **Alternative to binding (untested):** recreate the fresh-session tasks with `create_trigger(connectors=["Claude_Code_Remote"])`. That would give each run its own session instead of growing the setup session's context. GitHub may still need the repo attached to that session. Test this before switching, if the setup session is ever archived.

@@ -16,3 +16,12 @@ Root cause: Playwright MCP writes `.playwright-mcp/` snapshots into the project 
 
 ## 2026-12-15 — code review of branch — 4 important findings
 Vendored scanners pre-approved Bash while reading untrusted content (security); re-pin could uninstall ponytail and abort on network failure; settings ref merge blocked future sha bumps; drift.py failed in `--copy` installs. · Fix: all fixed in the same PR, with installer tests and a forced-unreachable-GitHub run (installer exits 0, ponytail kept). · Prevention: run `/code-review` before asking to merge.
+
+## 2026-12-15 — scheduled tasks — duplicate and stale automations (first supervision pass)
+Found via `list_triggers`: two enabled Patrick weekly tasks both write the weekly report on Mondays (duplicate work, possible push conflict on main); an older weekly environment check duplicates OwenView's weekly run; three disabled legacy tasks remain. One email session ended with work unfinished, but a newer daily email task now covers that work and its last run succeeded. · Fix: report-only per `policy.md` (other agents' tasks are not OwenView's to edit); owner notified with the proposed consolidation. · Prevention: daily supervision pass flags duplicates and failed runs.
+
+## 2026-12-15 — Fresh scheduled-task sessions lack supervision and GitHub tools
+- **Symptom:** two test fires of the fresh-session daily watch could not supervise or check CI. Run 1 had `list_triggers` but no `list_sessions`, and `gh api` returned 403. Run 2 had none of the claude-code-remote listing tools and no `add_repo`, and GitHub returned 403 to both `gh` and `curl`. Drift and tests ran fine both times.
+- **Cause (inferred):** sessions spawned by a scheduled task get a varying tool set and no repo attachment, so the proxy blocks GitHub.
+- **Fixes tried:** (1) call `add_repo` in the prompt, with a fallback to the public API through `curl`; this failed (tool absent, proxy 403). (2) Bind the routines to the setup session, which has every tool; this was adopted. The fresh-session tasks are disabled, not deleted.
+- **Residual risk:** if the setup session is archived or reclaimed, bound runs may not fire. The weekly report should flag a missed run.
