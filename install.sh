@@ -32,9 +32,18 @@ json.dump(merge(cur, json.load(open(frag))), open(dst, "w"), indent=2)
 print("settings merged ->", dst)
 PY
 
-# CLAUDE.md: install if absent; if present and different, leave it and report.
+# CLAUDE.md: install if absent; update if it is an unmodified copy of any earlier
+# version of ours (matched against this repo's git history); otherwise keep it and report.
+ours_before() {
+  local h; h=$(git hash-object "$1" 2>/dev/null) || return 1
+  git -C "$HERE" rev-list HEAD -- CLAUDE.md 2>/dev/null | while read -r c; do
+    [[ $(git -C "$HERE" rev-parse "$c:CLAUDE.md" 2>/dev/null) == "$h" ]] && { echo y; break; }
+  done | grep -q y
+}
 if [[ ! -f "$C/CLAUDE.md" ]]; then cp "$HERE/CLAUDE.md" "$C/CLAUDE.md"; echo "installed CLAUDE.md"
-elif ! cmp -s "$HERE/CLAUDE.md" "$C/CLAUDE.md"; then echo "NOTE: $C/CLAUDE.md exists and differs; kept yours (diff it against $HERE/CLAUDE.md)"; fi
+elif cmp -s "$HERE/CLAUDE.md" "$C/CLAUDE.md"; then :
+elif ours_before "$C/CLAUDE.md"; then cp "$HERE/CLAUDE.md" "$C/CLAUDE.md"; echo "updated CLAUDE.md (previous copy in $C/backups)"
+else echo "NOTE: $C/CLAUDE.md has your own edits; kept it (diff it against $HERE/CLAUDE.md)"; fi
 
 place() { # src dst
   if [[ -e "$2" && ! -L "$2" ]]; then echo "skip $2 (exists, not ours)"; return; fi

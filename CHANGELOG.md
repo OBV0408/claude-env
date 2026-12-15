@@ -18,3 +18,10 @@
 
 ## 2026-12-14 — Context7 dropped
 - Removed context7 from install.sh and docs. The saved key was rejected (HTTP 401) and anonymous access is over quota from cloud egress. Revisit with a freshly generated key; the plugin is still in the official marketplace.
+
+## 2026-12-15 — env-audit
+- Measured real cost: our additions add ~4.5k input tokens per turn (paired runs +4.4k/+4.6k); Superpowers ~2.1k of it, MCP tool names ~0.7k. README's earlier ~2.9k estimate was low. Claude Code's own baseline drifts (25k→29k within an hour): compare paired runs only.
+- No over-triggering: 3 trivial prompts fired nothing; debugging prompt fired systematic-debugging; CI prompt fired github-ops. Serena and Playwright healthy.
+- Fixed: install.sh never updated an existing ~/.claude/CLAUDE.md, so repo edits (Context7 removal) didn't reach it. It now updates unmodified copies of earlier versions (matched against git history) and keeps user-edited ones.
+- Added env-audit/scripts/turn-cost.sh for paired per-turn token measurement.
+- Open: the setup script's fresh-container path is still unproven (this container was resumed, so it didn't run).

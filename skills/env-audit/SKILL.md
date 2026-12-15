@@ -17,6 +17,8 @@ wc -w ~/.claude/CLAUDE.md ./CLAUDE.md 2>/dev/null   # aim: < ~600 words each
 ```
 In a session, `/context` shows the live breakdown; the `session-report` plugin shows token/cache usage over past sessions.
 
+**Measure, don't sum.** Component estimates undercount (2026-12-15: estimated ~2.9k, measured ~4.4k). Run `bash scripts/turn-cost.sh` (relative to this skill's folder) for the real per-turn input tokens; rerun with one plugin disabled, or with `--strict-mcp-config --mcp-config '{"mcpServers":{}}'`, to price each part. Restore anything you disable. Claude Code's own baseline drifts over time, so compare **paired runs made back to back**, never against an old number. Last paired delta for this repo's additions: ~4.5k tokens per turn (2026-12-15).
+
 ## 2. Find waste
 - **Overlap**: two things doing one job (e.g. a review plugin + built-in `/code-review`; several browser MCPs). Keep the cheaper or the more capable, not both.
 - **Hidden cost**: SessionStart/UserPromptSubmit hooks that emit `additionalContext` (run them by hand to see output size); hooks that make their own LLM calls (usage spend).
