@@ -8,7 +8,7 @@ repos:
     status: active
     last_verified: 2026-12-15
 skills:   # all in skills/, linked into ~/.claude/skills by install.sh
-  - {id: skill.owenview, purpose: supervisory routine and records, words: 626, status: trial, last_verified: 2026-12-15}
+  - {id: skill.owenview, purpose: supervisory routine and records, words: 691, status: trial, last_verified: 2026-12-15}
   - {id: skill.env-audit, purpose: environment cost/overlap audit, words: 341, status: active, last_verified: 2026-12-15}
   - {id: skill.github-ops, purpose: REST-only GitHub PR/CI/issue work, words: 388, status: active, last_verified: 2026-12-15}
   - {id: skill.repo-orient, purpose: map an unfamiliar repo cheaply, words: 274, status: active, last_verified: 2026-12-15}

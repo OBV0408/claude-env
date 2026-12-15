@@ -22,10 +22,12 @@ STALE_DAYS = 30
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
-    ap.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parents[3]))
+    ap.add_argument("--root", help="claude-env checkout (default: the repo this script lives in, else $CLAUDE_ENV_DIR, else ~/claude-env)")
     ap.add_argument("--today", default=dt.date.today().isoformat())
     a = ap.parse_args()
-    root = pathlib.Path(a.root)
+    # A --copy install puts this script under ~/.claude/skills, away from the repo, so fall back.
+    candidates = [a.root] if a.root else [pathlib.Path(__file__).resolve().parents[3], os.environ.get("CLAUDE_ENV_DIR"), pathlib.Path.home() / "claude-env"]
+    root = next((pathlib.Path(c) for c in candidates if c and (pathlib.Path(c) / "owenview" / "registry.yaml").exists()), pathlib.Path(candidates[0]))
     reg_path = root / "owenview" / "registry.yaml"
     if not reg_path.exists():
         print(f"no registry at {reg_path}"); return 2

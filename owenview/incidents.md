@@ -13,3 +13,6 @@ Root cause: no drift check existed; new skills/agent added without registry upda
 
 ## 2026-12-15 — repo hygiene — tool output written into the working tree
 Root cause: Playwright MCP writes `.playwright-mcp/` snapshots into the project dir. · Fix: `.gitignore`. · Prevention: drift/CI won't catch this; noted in architecture.
+
+## 2026-12-15 — code review of branch — 4 important findings
+Vendored scanners pre-approved Bash while reading untrusted content (security); re-pin could uninstall ponytail and abort on network failure; settings ref merge blocked future sha bumps; drift.py failed in `--copy` installs. · Fix: all fixed in the same PR, with installer tests and a forced-unreachable-GitHub run (installer exits 0, ponytail kept). · Prevention: run `/code-review` before asking to merge.

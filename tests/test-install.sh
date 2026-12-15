@@ -44,6 +44,10 @@ ok "fresh install gets CLAUDE.md" 'cmp -s "$HERE/CLAUDE.md" "$CLAUDE_CONFIG_DIR/
 echo stale >"$CLAUDE_CONFIG_DIR/skills/repo-orient/SKILL.md"
 ok "copy re-run exits 0" 'run --copy'
 ok "copy re-run refreshes its own copies" 'cmp -s "$HERE/skills/repo-orient/SKILL.md" "$CLAUDE_CONFIG_DIR/skills/repo-orient/SKILL.md"'
+ok "copy re-run backs up the replaced copy" 'grep -qx stale "$CLAUDE_CONFIG_DIR"/backups/repo-orient.*/SKILL.md'
+echo '{"extraKnownMarketplaces":{"ponytail":{"source":{"source":"github","repo":"DietrichGebert/ponytail","ref":"oldsha"}}}}' >"$CLAUDE_CONFIG_DIR/settings.json"
+ok "re-run with old pin exits 0" 'run --copy'
+ok "fragment pin overrides user's old ref" '[[ $(jq -r .extraKnownMarketplaces.ponytail.source.ref "$CLAUDE_CONFIG_DIR/settings.json") == $(jq -r .extraKnownMarketplaces.ponytail.source.ref "$HERE/settings.fragment.json") ]]'
 
 echo "{bad" >"$S"
 ok "bad settings.json fails loudly, keeps backup" '! run && ls "$CLAUDE_CONFIG_DIR"/backups/settings.json.* >/dev/null 2>&1'

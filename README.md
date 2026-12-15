@@ -19,7 +19,7 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 | Plugin (third-party, MIT) | ponytail (DietrichGebert/ponytail): "lazy senior dev" ruleset (YAGNI, stdlib first, smallest diff) + `/ponytail-review`, `-audit`, `-debt`, `-gain`, `-help` | ~1k tok SessionStart injection + skill descriptions |
 | Permissions | `ask` on force-push, hard reset, branch -D, PR merge, repo/release delete, secrets, DELETE calls; `deny` reading .env/keys | 0 |
 
-**Measured total (2026-12-15):** ~4.5k input tokens per turn on top of Claude Code's own baseline (paired runs: +4.4k and +4.6k for a one-line question, with vs. without everything here; measured before Ponytail was added, which brings its own ~1k SessionStart injection). Claude Code's own baseline drifts between runs (25k→29k within an hour), so only compare paired measurements; `env-audit` has a script.
+**Measured (2026-12-15, `turn-cost.sh`, paired runs):** 32,201 input tokens per turn with everything installed; this repo's skills and agents account for 1,367 of them, and all skills (incl. plugins and org-synced) ≈ 4.1k. Claude Code's own baseline drifts between runs (25k→29k within an hour earlier the same day), so only compare paired measurements. Details: `owenview/reports/2026-12-15.md`.
 
 Built-ins already cover code review (`/code-review`), security review (`/security-review`), skill authoring (`skill-creator`), and narrative research reports (`deep-research`), so this repo doesn't duplicate them.
 

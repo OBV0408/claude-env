@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 — review fixes
+- Security: vendored `skill-scanner` and `gha-security-review` no longer pre-approve Bash/Task via `allowed-tools` (they read untrusted content). Recorded as a local modification in each SOURCE.md.
+- install.sh: pinned `ref` from the fragment overrides the user's old ref (sha bumps now propagate); re-pin only removes the marketplace when the repo is reachable; a failed plugin install warns instead of aborting; replaced `--copy` skills are moved to `backups/` instead of deleted. New installer tests cover these.
+- drift.py finds the repo from a `--copy` install (`$CLAUDE_ENV_DIR`, `~/claude-env`). README token figures updated to the paired measurement.
+
 ## 2026-12-15 — Ponytail pinned; gha-security-review verified
 - `install.sh` installs ponytail at reviewed commit `c018488` (`marketplace add repo#sha`), re-pinning existing unpinned installs; `settings.fragment.json` carries the ref. `drift.py --live` checks registry `sha` against the installed commit.
 - `gha-security-review` passed an end-to-end test on a vulnerable fixture (4/4 planted issues, clean workflow cleared).
