@@ -15,9 +15,11 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 | Vendored skills (getsentry/skills @ c6bfe45, Apache-2.0, unmodified) | `skill-scanner` (security scan of a skill before installing), `gha-security-review` (GitHub Actions exploitation review) | ~175 tok |
 | Agents | `researcher`: isolated multi-source research, returns a cited brief (Sonnet). `test-runner`: runs noisy tests/builds, returns only failures (Haiku) | ~170 tok |
 | Tests / CI | `tests/test-install.sh` (installer in a throwaway config dir), `tests/test-frontmatter.sh` (catches silently-ignored frontmatter typos), shellcheck; run by `.github/workflows/check.yml` | 0 |
-| Plugins (official marketplace) | superpowers, serena, playwright, claude-md-management, pyright-lsp, session-report | ~1.1k tok + ~0.9k Superpowers SessionStart injection |
+| Plugins (official marketplace) | superpowers, serena, playwright, claude-md-management, pyright-lsp, session-report | Superpowers ~2.1k measured (descriptions + SessionStart injection); MCP tool names ~0.7k; others ~0.25k |
 | Plugin (third-party, MIT) | ponytail (DietrichGebert/ponytail): "lazy senior dev" ruleset (YAGNI, stdlib first, smallest diff) + `/ponytail-review`, `-audit`, `-debt`, `-gain`, `-help` | ~1k tok SessionStart injection + skill descriptions |
 | Permissions | `ask` on force-push, hard reset, branch -D, PR merge, repo/release delete, secrets, DELETE calls; `deny` reading .env/keys | 0 |
+
+**Measured total (2026-12-15):** ~4.5k input tokens per turn on top of Claude Code's own baseline (paired runs: +4.4k and +4.6k for a one-line question, with vs. without everything here; measured before Ponytail was added, which brings its own ~1k SessionStart injection). Claude Code's own baseline drifts between runs (25k→29k within an hour), so only compare paired measurements; `env-audit` has a script.
 
 Built-ins already cover code review (`/code-review`), security review (`/security-review`), skill authoring (`skill-creator`), and narrative research reports (`deep-research`), so this repo doesn't duplicate them.
 

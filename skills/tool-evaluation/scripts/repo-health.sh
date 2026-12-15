@@ -19,7 +19,7 @@ echo "tags (latest 3): $(git ls-remote --tags --refs origin 2>/dev/null | awk -F
 echo; echo "## Install surface"
 ls package.json pyproject.toml setup.py Cargo.toml go.mod Dockerfile .claude-plugin/plugin.json .mcp.json 2>/dev/null | sed 's/^/  /'
 [[ -f package.json ]] && jq -r '.scripts // {} | to_entries[] | select(.key|test("install|prepare")) | "  npm \(.key): \(.value)"' package.json
-hooks=$(find . -path ./.git -prune -o -name 'hooks.json' -print 2>/dev/null | head -5)
+hooks=$(grep -rlE '"(SessionStart|SubagentStart|UserPromptSubmit|PreToolUse|PostToolUse|Stop)"' --include='*.json' . 2>/dev/null | grep -v '^./.git/' | head -8)
 [[ -n $hooks ]] && { echo "  hook definitions (READ these before installing):"; echo "$hooks" | sed 's/^/    /'; }
 grep -rlE 'curl[^|]*\|\s*(ba)?sh' --include='*.sh' --include='*.md' . 2>/dev/null | head -3 | sed 's/^/  curl|sh in: /'
 
