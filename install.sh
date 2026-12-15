@@ -9,7 +9,9 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 PLUGINS=(superpowers serena playwright claude-md-management pyright-lsp session-report)
-EXTRA=("ponytail@ponytail DietrichGebert/ponytail")   # "plugin@marketplace github-repo"
+# Third-party plugins, pinned to a reviewed commit: "plugin@marketplace github-repo sha".
+# To upgrade: review the new commit (tool-evaluation + skill-scanner), then change the sha here and in settings.fragment.json.
+EXTRA=("ponytail@ponytail DietrichGebert/ponytail c01848810e995f356b91dfcf5d1d24fa8c5dda67")
 MODE="link"; DO_PLUGINS=1
 for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; esac; done
 
@@ -62,10 +64,16 @@ if ((DO_PLUGINS)) && command -v claude >/dev/null; then
     else claude plugin install "$p@claude-plugins-official" 2>&1 | tail -1; fi
   done
   for e in "${EXTRA[@]}"; do
-    read -r id repo <<<"$e"
-    claude plugin marketplace add "$repo" >/dev/null 2>&1 || true
-    if claude plugin list 2>/dev/null | grep -q "$id"; then echo "plugin $id: present"
-    else claude plugin install "$id" 2>&1 | tail -1; fi
+    read -r id repo sha <<<"$e"; mkt=${id#*@}
+    cur=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2],{}).get("source",{}).get("ref",""))' \
+      "$C/plugins/known_marketplaces.json" "$mkt" 2>/dev/null || true)
+    if [[ -d "$C/plugins/marketplaces/$mkt" && $cur != "$sha" ]]; then
+      # `marketplace add` won't change an existing marketplace's ref; re-add it (this uninstalls its plugins; reinstalled below).
+      echo "re-pinning marketplace $mkt: '${cur:-unpinned}' -> ${sha:0:7}"; claude plugin marketplace remove "$mkt" >/dev/null 2>&1 || true
+    fi
+    claude plugin marketplace add "$repo#$sha" >/dev/null 2>&1 || true
+    if claude plugin list 2>/dev/null | grep -q "$id"; then echo "plugin $id: present (${sha:0:7})"
+    else claude plugin install "$id" 2>&1 | grep -v userConfig | tail -1; fi
   done
 fi
 echo "done. Verify with: claude mcp list"

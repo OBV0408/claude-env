@@ -83,6 +83,15 @@ def main():
             rv = reg_plugins[p].get("version")
             if rv and str(rv) != str(live[p].get("version")): warn.append(f"version: plugin.{p} registry {rv} != installed {live[p].get('version')}")
         cfg = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR", pathlib.Path.home() / ".claude"))
+        try:  # pinned plugins: registry sha must match what is actually installed
+            inst = json.loads((cfg / "plugins" / "installed_plugins.json").read_text()).get("plugins", {})
+        except (OSError, ValueError):
+            inst = {}
+        for p, e in sorted(reg_plugins.items()):
+            if e.get("sha") and p in live:
+                got = {i.get("gitCommitSha") for i in inst.get(live[p]["id"], [])}
+                if e["sha"] not in got:
+                    drift.append(f"plugin.{p} pinned to {e['sha'][:7]} but installed {', '.join(sorted(g[:7] for g in got if g)) or 'unknown'} (run install.sh)")
         linked = {p.name for p in (cfg / "skills").iterdir() if (p / "SKILL.md").exists()} if (cfg / "skills").is_dir() else set()
         for s in sorted(repo_skills - linked):
             if reg_skills.get(s, {}).get("status") not in ("archived", "retired"):

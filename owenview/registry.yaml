@@ -15,7 +15,7 @@ skills:   # all in skills/, linked into ~/.claude/skills by install.sh
   - {id: skill.tool-evaluation, purpose: vet a tool/plugin/repo before adopting, words: 345, status: active, last_verified: 2026-12-15}
   - {id: skill.session-handoff, purpose: push work + write HANDOFF.md before a cloud container is reclaimed, status: active, last_verified: 2026-12-15, evidence: "4/4 trigger prompts"}
   - {id: skill.skill-scanner, purpose: static security scan of a skill before install, source: "getsentry/skills@c6bfe45 (Apache-2.0, vendored)", status: active, last_verified: 2026-12-15, evidence: "flagged planted malicious skill; misses concealment phrasing"}
-  - {id: skill.gha-security-review, purpose: GitHub Actions exploitation review, source: "getsentry/skills@c6bfe45 (Apache-2.0, vendored)", status: trial, last_verified: 2026-12-15, note: routing verified; not yet run end-to-end}
+  - {id: skill.gha-security-review, purpose: GitHub Actions exploitation review, source: "getsentry/skills@c6bfe45 (Apache-2.0, vendored)", status: active, last_verified: 2026-12-15, evidence: "e2e: 4/4 planted vulns found, clean workflow cleared, $0.09"}
 agents:
   - {id: agent.researcher, file: agents/researcher.md, model: sonnet, purpose: multi-source research brief, status: active, last_verified: 2026-12-15}
   - {id: agent.test-runner, file: agents/test-runner.md, model: haiku, purpose: run noisy tests/builds, return only failures, status: active, last_verified: 2026-12-15, note: "auto-delegation unreliable (0-1/2); ask by name"}
@@ -26,7 +26,7 @@ plugins:  # installed by install.sh; marketplace in parentheses
   - {id: plugin.claude-md-management, source: claude-plugins-official, status: active}
   - {id: plugin.pyright-lsp, source: claude-plugins-official, status: active}
   - {id: plugin.session-report, source: claude-plugins-official, note: only token-usage data source, status: active}
-  - {id: plugin.ponytail, source: DietrichGebert/ponytail, version: 5.4.0, cost: ~1k tokens per session and subagent, status: trial}
+  - {id: plugin.ponytail, source: DietrichGebert/ponytail, version: 5.4.0, sha: c01848810e995f356b91dfcf5d1d24fa8c5dda67, pinned_in: install.sh, cost: ~1k tokens per session and subagent, status: trial}
 mcp_servers:
   - {id: mcp.serena, via: plugin.serena, status: unknown, note: "health not checked: folder not trusted in headless run"}
   - {id: mcp.playwright, via: plugin.playwright, status: unknown, note: "health not checked: folder not trusted in headless run"}

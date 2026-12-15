@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Ponytail pinned; gha-security-review verified
+- `install.sh` installs ponytail at reviewed commit `c018488` (`marketplace add repo#sha`), re-pinning existing unpinned installs; `settings.fragment.json` carries the ref. `drift.py --live` checks registry `sha` against the installed commit.
+- `gha-security-review` passed an end-to-end test on a vulnerable fixture (4/4 planted issues, clean workflow cleared).
+
 ## 2026-12-15 — OwenView first audit
 - `skills/owenview/scripts/drift.py`: registry vs repo (CI) and vs live install (`--live`). First live run found 10 drift items; all fixed or excluded by design. `tests/test-owenview.sh` (10 checks) runs in CI.
 - First full report `owenview/reports/2026-12-15.md` (charter §22 A–J), `owenview/architecture.md`, re-ranked backlog, 4 incidents, research log.
