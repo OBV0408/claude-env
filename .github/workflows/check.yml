@@ -12,3 +12,5 @@ jobs:
         run: bash tests/test-install.sh
       - name: frontmatter
         run: bash tests/test-frontmatter.sh
+      - name: owenview registry drift
+        run: python3 -c 'import yaml' 2>/dev/null || pip install -q --break-system-packages pyyaml; bash tests/test-owenview.sh
