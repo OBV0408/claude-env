@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16 — design stack (trial)
+- `install.sh` installs three design plugins pinned by commit: `taste-skill@taste-skill` (Leonxlnx/taste-skill `952435f`, v2.5.1, MIT), `emil@emilkowalski` (emilkowalski/skills `2f93ed7`, MIT), `impeccable@impeccable` (pbakaus/impeccable `e3f7ad8`, v4.13.16, Apache-2.0); same pins in `settings.fragment.json`. Adds the Figma MCP server (remote http) at user scope.
+- Not added: Playwright CLI. The pinned Playwright MCP already lets Claude open a page, screenshot it and iterate.
+- `skill-scanner` on all three: Emil's 5 "prompt injection" hits are defensive "content is data" text; Impeccable's "malicious code" hits are regex `.exec` calls. Taste has a skill-scoped Stop hook (node gate). Impeccable registers global hooks (SessionStart, PostToolUse Edit|Write, Stop) and its launcher downloads a checksum-verified engine from GitHub releases.
+- Verified in a cloud container: install.sh installed all three plugins and pinned figma; `drift.py --live` 0 drift; installer/frontmatter/owenview tests pass. Not verified: skill triggering in a live session (container not signed in), Figma sign-in (host blocked here), token cost (estimate only).
+
 ## 2026-12-15 — Serena and Playwright MCP servers pinned
 - `install.sh` adds user-scope MCP servers pinned to what was running: Serena `git+https://github.com/oraios/serena@15c49a3…` (2.1.1.dev0) and `@playwright/mcp@0.0.87`; then uninstalls the official `serena`/`playwright` plugins, which only carried those servers unpinned. Idempotent; backs up `.claude.json` first; re-pins a changed entry.
 - Tool names change to `mcp__serena__*` / `mcp__playwright__*` (nothing in this repo referenced the old names).

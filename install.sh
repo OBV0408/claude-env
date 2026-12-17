@@ -3,7 +3,7 @@
 # - Backs up ~/.claude/settings.json and ~/.claude/CLAUDE.md before changing them.
 # - Merges settings.fragment.json (union of permission rules; never removes yours).
 # - Links skills/ and agents/ into ~/.claude (symlinks, so `git pull` updates them).
-# - Installs the vetted plugin set from the official marketplace, plus ponytail (third-party, MIT, pinned to v5.4.0 by commit).
+# - Installs the vetted plugin set from the official marketplace, plus ponytail and the design stack (third-party, pinned by commit).
 # Usage: ./install.sh [--no-plugins] [--copy]   (--copy: copy instead of symlink)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -11,9 +11,14 @@ C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 PLUGINS=(superpowers claude-md-management pyright-lsp session-report)
 # MCP servers, pinned (the official serena/playwright plugins run `@latest` / git HEAD). Upgrade: bump here after review.
 MCP=('serena {"type":"stdio","command":"uvx","args":["--from","git+https://github.com/oraios/serena@15c49a362957deeb31adacabe482ec1e32b1667c","serena","start-mcp-server"]}'
-     'playwright {"type":"stdio","command":"npx","args":["@playwright/mcp@0.0.87"]}')
+     'playwright {"type":"stdio","command":"npx","args":["@playwright/mcp@0.0.87"]}'
+     'figma {"type":"http","url":"https://mcp.figma.com/mcp"}')   # Figma's hosted server; sign in once with /mcp
 CJ="${CLAUDE_CONFIG_DIR:+$C/.claude.json}"; CJ="${CJ:-$HOME/.claude.json}"   # where user-scope MCP servers live
-EXTRA=("ponytail@ponytail DietrichGebert/ponytail#4b36f09c2754e7663f93afe1ee8b79b684e59356")   # "plugin@marketplace owner/repo#commit" (v5.4.0)
+EXTRA=("ponytail@ponytail DietrichGebert/ponytail#4b36f09c2754e7663f93afe1ee8b79b684e59356"   # "plugin@marketplace owner/repo#commit" (v5.4.0)
+       # Design stack (2026-12-16): taste-skill 2.5.1, Emil Kowalski's skills, Impeccable 4.13.16. All MIT/Apache-2.0, scanned with skill-scanner.
+       "taste-skill@taste-skill Leonxlnx/taste-skill#952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+       "emil@emilkowalski emilkowalski/skills#2f93ed7588b98677c9c7906ff60f9691dc4dd50a"
+       "impeccable@impeccable pbakaus/impeccable#e3f7ad851177ad61d699dfcb036a9337c5ba16f6")
 MODE="link"; DO_PLUGINS=1
 for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; esac; done
 
