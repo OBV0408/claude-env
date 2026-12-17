@@ -57,7 +57,7 @@ Source of truth: React Router v5 `<Switch>` in `components/App.jsx` (≈lines 98
 Observed [V]: anonymous visits to the premium tools render `/{league}` (client `window.location.replace`). MLB tools also redirected because user not premium.
 
 ## Navigation menus [V]
-Top bar: logo → `/{league}` · league selector (dropdown) · **Home** · **Trends** · **Tools ▾** (Props, Stats, Standings; "Advanced" section: Opponent Defensive Rank, Starting Pitchers, Starting Lineups, Weather Report, Injury Impact — filtered by league's `advancedTools`, lock icon / `href="#"` for non-premium; Chat) · **Prediction Market Hub ▾** (5 tools) · search (players/teams) · **Log in** · **Start free trial** (→ `/signup?origin=/pricing`); logged-in: avatar menu (Profile settings, Theme, Log out).
+Top bar: logo → `/{league}` · league selector (dropdown) · **Home** · **Trends** · **Tools ▾** (Props, Stats, Standings; "Advanced" section: Opponent Defensive Rank, Starting Pitchers, Starting Lineups, Weather Report, Injury Impact — filtered by league's `advancedTools` (observed live for anonymous NBA: Props · Stats · Standings · Advanced Tools [Linemate+]: Opponent Defensive Rank · Starting Lineups · Injuries), lock icon / `href="#"` for non-premium; Chat) · **Prediction Market Hub ▾** (5 tools) · search (players/teams) · **Log in** · **Start free trial** (→ `/signup?origin=/pricing`); logged-in: avatar menu (Profile settings, Theme, Log out).
 Footer: Twitter/X, TikTok, Instagram, YouTube, Download, Pricing, Privacy, Privacy choices, Terms, support mail, Responsible gambling.
 
 ## sitemap.xml (served) [V]

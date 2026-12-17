@@ -33,6 +33,7 @@ Nothing was done behind a login; no credentials, private data or payment flows w
 | 13_functional_reconstruction.md | Per-feature spec: action → UI → data → API → errors |
 | 14_unknowns_and_assumptions.md | Open questions, limits of this research |
 | 15_complete_technical_blueprint.md | Build plan for a functionally equivalent platform |
-| screenshots/ | 33 PNGs (desktop_*, mobile_*) |
+| 16_interaction_states.md | Menus, filter dialog, theme, loading/404 states; NFL/EPL/NHL market sampling |
+| screenshots/ | 33 PNGs (desktop_*, mobile_*) + `states/` (14 interaction-state PNGs) |
 
 Note: times in screenshots show UTC (headless browser timezone), e.g. "12:00 AM" = 7 PM ET.

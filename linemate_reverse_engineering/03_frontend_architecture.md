@@ -87,7 +87,7 @@ React Router **v5** (`Router history={createBrowserHistory()}`, `Switch`, `Route
 i18next + react-i18next; locales `en de es fr it pt` from shared lib + web overrides deep-merged. Initial = localStorage `language` → browser language → `en`. Changing language dispatches `linemate-language-changed` → App refetches configuration (server localizes strings by `Linemate-Client-Locale`).
 
 ## Theming [V]
-`.theme-light` / `.theme-dark` classes with CSS custom properties (see 05). Preference: Match System / Light / Dark (`getTheme`/`setTheme` in react-web-utils, persisted in localStorage). Icons recoloured via CSS `filter` tokens (`--color-fig-*-filter`) because SVGs are `<img>`.
+`.theme-light` / `.theme-dark` classes with CSS custom properties (see 05). Preference: Match System / Light / Dark (`getTheme`/`setTheme` in react-web-utils, persisted in localStorage; `?theme=dark|light` overrides and persists; an invalid stored value crashes the app — see 16). Icons recoloured via CSS `filter` tokens (`--color-fig-*-filter`) because SVGs are `<img>`.
 
 ## Error handling [V]
 `Sentry.ErrorBoundary` fallback "Something went wrong." (only if functional consent → Sentry initialised). Network errors mostly `console.log` + empty UI. Chat has explicit user-facing error strings.

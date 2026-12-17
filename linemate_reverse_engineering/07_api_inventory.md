@@ -2,7 +2,7 @@
 
 Base `https://api.linemate.io`. `{L}` = league id. **Status**: [V-live] = called and response observed; [V-src] = found in source only; [V-browser] = seen in the rendered app's network log. Auth column: `opt` = Bearer optional, `req` = required (401 `{"code":401,"message":"Missing or invalid authentication token"}` observed for `/users/v1/current`).
 
-Common query param `preferredProviders=book1,book2,…` filters `market.books` to the user's books.
+Common query param `preferredProviders=book1,book2,…` filters `market.books` to the user's books. On `trends/straights` it is effectively **required**: omitted → `500 {"code":500,"message":"Error"}` (NFL/EPL/NHL/MLB, verified live).
 
 ## Bootstrap / platform
 | Method & path | Params | Returns | Status |
