@@ -68,3 +68,9 @@
 - Pinned ponytail to v5.4.0 by full commit id (4b36f09), in install.sh (`owner/repo#commit`) and settings.fragment.json (`ref`). Its hooks run every session, and main moves fast (172 commits in 90 days).
 - install.sh: marketplace entries from the repo now replace older ones in settings; a plugin installed from another commit is reinstalled at the pin (`plugin update` only compares version numbers, and both say 5.4.0). Options and secrets are saved and restored around the reinstall (scripts/plugin-options.py), because a reinstall clears them.
 - Verified in throwaway homes: fresh install lands on 4b36f09; an old unpinned install (c018488) with options set moves to 4b36f09 with options and secret intact; reruns are no-ops; marketplace/plugin update leave the pin in place.
+
+## 2026-12-17
+- install.sh: SKILL_PACKS fetches third-party skill packs pinned to reviewed commits (`--no-external` skips).
+  Added taste-skill `design-taste-frontend` @952435f and cc-blender-skill (30 skills) @a2634b5, both MIT.
+  Reviewed: no credential access or destructive ops; taste launches headless Chrome locally, one optional
+  map-bake script queries OpenStreetMap Overpass. Registered as trial, external, in owenview/registry.yaml.

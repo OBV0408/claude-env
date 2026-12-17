@@ -4,7 +4,8 @@
 # - Merges settings.fragment.json (union of permission rules; never removes yours).
 # - Links skills/ and agents/ into ~/.claude (symlinks, so `git pull` updates them).
 # - Installs the vetted plugin set from the official marketplace, plus ponytail (third-party, MIT, pinned to v5.4.0 by commit).
-# Usage: ./install.sh [--no-plugins] [--copy]   (--copy: copy instead of symlink)
+# - Fetches third-party skill packs pinned to reviewed commits (SKILL_PACKS; --no-external skips them).
+# Usage: ./install.sh [--no-plugins] [--no-external] [--copy]   (--copy: copy instead of symlink)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
@@ -14,8 +15,13 @@ MCP=('serena {"type":"stdio","command":"uvx","args":["--from","git+https://githu
      'playwright {"type":"stdio","command":"npx","args":["@playwright/mcp@0.0.87"]}')
 CJ="${CLAUDE_CONFIG_DIR:+$C/.claude.json}"; CJ="${CJ:-$HOME/.claude.json}"   # where user-scope MCP servers live
 EXTRA=("ponytail@ponytail DietrichGebert/ponytail#4b36f09c2754e7663f93afe1ee8b79b684e59356")   # "plugin@marketplace owner/repo#commit" (v5.4.0)
-MODE="link"; DO_PLUGINS=1
-for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --copy) MODE=copy;; esac; done
+# Third-party skill packs (plain SKILL.md folders, not plugins): "repo-url full-commit path-in-repo [install-name]".
+# No install-name: every child folder of the path is a skill (installed side by side; they link to siblings).
+# Upgrade: bump the commit only after reviewing the diff (skills/tool-evaluation, skills/skill-scanner).
+SKILL_PACKS=("https://github.com/Leonxlnx/taste-skill 952435f63acece7d2fcb4b4d3c1786c1c43603e0 skills/taste-skill design-taste-frontend"
+             "https://github.com/RobLe3/cc-blender-skill a2634b588e80265e796aa53f8ab178d75105c2af plugin/skills")
+MODE="link"; DO_PLUGINS=1; DO_EXTERNAL=1
+for a in "$@"; do case $a in --no-plugins) DO_PLUGINS=0;; --no-external) DO_EXTERNAL=0;; --copy) MODE=copy;; esac; done
 
 mkdir -p "$C/skills" "$C/agents" "$C/backups"
 ts=$(date +%Y%m%d-%H%M%S)
@@ -58,13 +64,28 @@ else echo "NOTE: $C/CLAUDE.md has your own edits; kept it (diff it against $HERE
 OWN="$C/.claude-env-owned"   # paths this installer created (lets --copy re-runs refresh them)
 place() { # src dst
   if [[ -e "$2" && ! -L "$2" ]] && ! grep -qxF "$2" "$OWN" 2>/dev/null; then echo "skip $2 (exists, not ours)"; return; fi
-  if [[ -e "$2" && ! -L "$2" ]]; then mv "$2" "$C/backups/$(basename "$2").$ts"; else rm -f "$2"; fi
+  if [[ -e "$2" && ! -L "$2" ]]; then
+    b="$C/backups/$(basename "$2").$ts"; n=1; while [[ -e $b ]]; do b="$C/backups/$(basename "$2").$ts.$n"; n=$((n+1)); done
+    mv "$2" "$b"; else rm -f "$2"; fi
   if [[ $MODE == link ]]; then ln -s "$1" "$2"; else cp -r "$1" "$2"; fi
   grep -qxF "$2" "$OWN" 2>/dev/null || echo "$2" >>"$OWN"
 }
 for s in "$HERE"/skills/*/; do place "${s%/}" "$C/skills/$(basename "$s")"; done
 for a in "$HERE"/agents/*.md; do place "$a" "$C/agents/$(basename "$a")"; done
 echo "skills: $(ls "$HERE/skills" | tr '\n' ' ')  agents: $(ls "$HERE/agents" | tr '\n' ' ')"
+
+if ((DO_EXTERNAL)); then
+  for e in "${SKILL_PACKS[@]}"; do
+    read -r url sha sub name <<<"$e"
+    cache="$C/external/$(basename "$url")"
+    if [[ ! -d $cache/.git ]] && ! git clone -q --filter=blob:none "$url" "$cache"; then echo "WARN: can't fetch $url; re-run install.sh"; continue; fi
+    git -C "$cache" cat-file -e "$sha^{commit}" 2>/dev/null || git -C "$cache" fetch -q origin || true
+    if ! git -C "$cache" -c advice.detachedHead=false checkout -q "$sha"; then echo "WARN: $(basename "$url") commit ${sha:0:7} unavailable"; continue; fi
+    if [[ -n ${name:-} ]]; then place "$cache/$sub" "$C/skills/$name"
+    else for s in "$cache/$sub"/*/; do place "${s%/}" "$C/skills/$(basename "$s")"; done; fi
+    echo "skill pack $(basename "$url")@${sha:0:7}: ${name:-$(ls -d "$cache/$sub"/*/ | wc -l) skills}"
+  done
+fi
 
 if ((DO_PLUGINS)) && command -v claude >/dev/null; then
   claude plugin marketplace add anthropics/claude-plugins-official >/dev/null 2>&1 || true
