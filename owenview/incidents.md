@@ -25,3 +25,8 @@ Found via `list_triggers`: two enabled Patrick weekly tasks both write the weekl
 - **Cause (inferred):** sessions spawned by a scheduled task get a varying tool set and no repo attachment, so the proxy blocks GitHub.
 - **Fixes tried:** (1) call `add_repo` in the prompt, with a fallback to the public API through `curl`; this failed (tool absent, proxy 403). (2) Bind the routines to the setup session, which has every tool; this was adopted. The fresh-session tasks are disabled, not deleted.
 - **Residual risk:** if the setup session is archived or reclaimed, bound runs may not fire. The weekly report should flag a missed run.
+
+## 2026-12-17 — Account-synced plugin reported as drift
+- **Symptom:** the daily watch's `drift.py --live` reported "installed plugin not in registry: vault-repair".
+- **Cause (verified):** `vault-repair@synced` comes from the owner's claude.ai account (scope `synced`, under `~/.claude/plugins/synced/`). install.sh doesn't install it, so the registry has no entry for it.
+- **Fix:** drift.py now reports synced plugins as a warning ("external, not managed by claude-env") instead of drift. Plugins installed at user scope still count as drift. Covered by two new `--live` tests that use a fake `claude` binary.

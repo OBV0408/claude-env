@@ -45,6 +45,22 @@ agents: [{id: agent.r, status: active}]
 Y
 check "stale entry warns but passes" 0 "stale: skill.a"
 
+# --live with a fake `claude`: account-synced plugins are external (warn), unregistered ones drift.
+mkdir -p "$T/bin" "$T/cfg/skills/a" "$T/cfg/agents"; echo x >"$T/cfg/skills/a/SKILL.md"; echo x >"$T/cfg/agents/r.md"
+fake() { printf '#!/bin/sh\necho %q\n' "$1" >"$T/bin/claude"; chmod +x "$T/bin/claude"; }
+live() { PATH="$T/bin:$PATH" CLAUDE_CONFIG_DIR="$T/cfg" python3 "$D" --root "$T" --today 2026-12-15 --live 2>&1; }
+reg <<'Y'
+skills: [{id: skill.a, status: active}]
+agents: [{id: agent.r, status: active}]
+plugins: []
+Y
+fake '[{"id":"vault-repair@synced","version":"unknown","scope":"synced","enabled":true}]'
+out=$(live); rc=$?
+if [[ $rc == 0 ]] && grep -q "account-synced plugin: vault-repair" <<<"$out"; then echo "PASS synced plugin warns, not drift"; else echo "FAIL synced plugin (exit $rc)"; sed 's/^/    /' <<<"$out"; fails=$((fails+1)); fi
+fake '[{"id":"rogue@mkt","version":"1","scope":"user","enabled":true}]'
+out=$(live); rc=$?
+if [[ $rc == 1 ]] && grep -q "installed plugin not in registry: rogue" <<<"$out"; then echo "PASS unregistered user plugin drifts"; else echo "FAIL unregistered plugin (exit $rc)"; sed 's/^/    /' <<<"$out"; fails=$((fails+1)); fi
+
 rm "$T/owenview/registry.yaml"
 check "missing registry exits 2" 2 "no registry"
 
