@@ -47,3 +47,7 @@
 
 ## Ethics / scope
 Only public, unauthenticated, read-only access; low request volume; no bypass of paywalls; client keys present in the bundle are intentionally not reproduced. Third-party source and data were not committed to this repository.
+
+## Terms of Use (verified 2026-12-17)
+
+linemate.io/terms prohibits access "through automated or non-human means, whether through a bot, script", "data mining, robots, or similar data gathering and extraction tools", scrapers/offline readers, and reverse engineering of the Site's software (except as permitted by applicable law); content is licensed for personal, non-commercial use, and use "as part of any effort to compete with us" is prohibited. This dossier was produced with scripted, read-only, low-volume access to public pages and anonymous endpoints. Anyone using it should treat it as research documentation, not as permission to scrape Linemate or to clone its content, and should get legal advice before building a competing product from it. Its data must not be ingested by other projects (see `OBV0408/patrick` `reports/research/linemate-learnings-2026-12-17.md`).
