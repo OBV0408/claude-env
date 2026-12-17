@@ -13,3 +13,9 @@
 
 ## 2026-12-14 — Context7 dropped
 - Removed context7 from install.sh and docs. The saved key was rejected (HTTP 401) and anonymous access is over quota from cloud egress. Revisit with a freshly generated key; the plugin is still in the official marketplace.
+
+## 2026-12-17
+- install.sh: fetch third-party skill packs pinned to reviewed commits (`--no-external` to skip).
+  Added taste-skill `design-taste-frontend` @952435f and cc-blender-skill (30 skills) @a2634b5.
+  Both MIT; scripts reviewed (no credential access, no destructive ops; taste launches headless
+  Chrome locally, one optional map-bake script queries OpenStreetMap Overpass).

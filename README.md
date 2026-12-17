@@ -12,6 +12,7 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 |---|---|---|
 | `CLAUDE.md` (user) | Operating principles, token discipline, safety rules. No procedures. | ~450 tok |
 | Custom skills | `repo-orient`, `github-ops`, `tool-evaluation`, `env-audit`: procedures + scripts, loaded on trigger | ~380 tok (descriptions) |
+| External skill packs (pinned, reviewed) | `design-taste-frontend` ([taste-skill](https://github.com/Leonxlnx/taste-skill) @952435f, MIT): frontend design judgment + browser checks. 30 Blender skills ([cc-blender-skill](https://github.com/RobLe3/cc-blender-skill) @a2634b5, MIT), entry point `text-to-blender`; need Blender + a Blender MCP on the same machine. Skip with `./install.sh --no-external` | ~3.6k tok (descriptions) |
 | Agent | `researcher`: isolated multi-source research, returns a cited brief (Sonnet) | ~90 tok |
 | Plugins (official marketplace) | superpowers, serena, playwright, claude-md-management, pyright-lsp, session-report | ~1.1k tok + ~0.9k Superpowers SessionStart injection |
 | Permissions | `ask` on force-push, hard reset, branch -D, PR merge, repo/release delete, secrets, DELETE calls; `deny` reading .env/keys | 0 |
