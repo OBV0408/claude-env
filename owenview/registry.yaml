@@ -29,9 +29,13 @@ plugins:  # installed by install.sh; marketplace in parentheses
   - {id: plugin.pyright-lsp, source: claude-plugins-official, status: active}
   - {id: plugin.session-report, source: claude-plugins-official, note: only token-usage data source, status: active}
   - {id: plugin.ponytail, source: DietrichGebert/ponytail, version: 5.4.0, sha: 4b36f09c2754e7663f93afe1ee8b79b684e59356, pinned_in: "install.sh + settings.fragment.json (v5.4.0 tag commit)", cost: ~1k tokens per session and subagent, status: trial}
+  # Design stack, added 2026-12-16 at the owner's request (from a design-workflow video). Trial: keep or cut after paired turn-cost runs.
+  - {id: plugin.emil, source: emilkowalski/skills, version: 1.0.0, sha: 2f93ed7588b98677c9c7906ff60f9691dc4dd50a, pinned_in: "install.sh + settings.fragment.json", purpose: "22 UI/animation/polish skills (Emil Kowalski)", note: "largest description cost of the stack; scanner hits are defensive text (false positives)", status: trial, last_verified: 2026-12-16}
+  - {id: plugin.impeccable, source: pbakaus/impeccable, version: 4.13.16, sha: e3f7ad851177ad61d699dfcb036a9337c5ba16f6, pinned_in: "install.sh + settings.fragment.json", purpose: "design vocabulary skill, 24 /impeccable commands, 5 review agents", note: "plugin hooks on SessionStart, PostToolUse(Edit|Write), Stop in every project; launcher downloads a checksum-verified engine from its GitHub releases", status: trial, last_verified: 2026-12-16}
 mcp_servers:
   - {id: mcp.serena, via: user-scope config (install.sh), pin: 15c49a362957deeb31adacabe482ec1e32b1667c, version: 2.1.1.dev0, status: active, last_verified: 2026-12-15}
-  - {id: mcp.playwright, via: user-scope config (install.sh), pin: "@playwright/mcp@0.0.87", status: active, last_verified: 2026-12-15}
+  - {id: mcp.playwright, via: user-scope config (install.sh), pin: "@playwright/mcp@0.0.87", status: active, last_verified: 2026-12-15, note: "also covers the video's 'Playwright CLI' step (look at the page, fix, repeat); CLI not added"}
+  - {id: mcp.figma, via: user-scope config (install.sh), pin: "https://mcp.figma.com/mcp", purpose: "build from the owner's Figma files", note: "remote http server; needs a one-time /mcp sign-in with a Figma account; idle until then", status: trial, last_verified: 2026-12-16}
 projects:
   - {id: project.patrick, purpose: NBA props predictor (design stage), docs: docs/superpowers/specs/2026-12-14-patrick-*.md, status: design}
 automation:
