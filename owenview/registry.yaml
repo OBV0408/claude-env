@@ -1,0 +1,52 @@
+# OwenView environment registry: source of truth for what exists.
+# status: active | trial | archived | broken | unknown.  last_verified: date someone actually checked it.
+# Seeded 2026-12-15 from `claude plugin list`, `claude mcp list` and this repo.
+repos:
+  - id: repo.claude-env
+    purpose: Claude Code environment (skills, agents, guardrails, installer) and OwenView records
+    url: https://github.com/OBV0408/claude-env
+    status: active
+    last_verified: 2026-12-15
+skills:   # all in skills/, linked into ~/.claude/skills by install.sh
+  - {id: skill.owenview, purpose: supervisory routine and records, words: 691, status: trial, last_verified: 2026-12-15}
+  - {id: skill.env-audit, purpose: environment cost/overlap audit, words: 341, status: active, last_verified: 2026-12-15}
+  - {id: skill.github-ops, purpose: REST-only GitHub PR/CI/issue work, words: 388, status: active, last_verified: 2026-12-15}
+  - {id: skill.repo-orient, purpose: map an unfamiliar repo cheaply, words: 274, status: active, last_verified: 2026-12-15}
+  - {id: skill.tool-evaluation, purpose: vet a tool/plugin/repo before adopting, words: 345, status: active, last_verified: 2026-12-15}
+  - {id: skill.email-ops, purpose: "email triage procedure + SQLite record store (emaildb.py); data at $EMAIL_OPS_DB, never in repo", status: trial, last_verified: 2026-12-18, note: "daily inbox work is done by the Inbox cleaner scheduled task, which does not use this skill"}
+  - {id: skill.session-handoff, purpose: push work + write HANDOFF.md before a cloud container is reclaimed, status: active, last_verified: 2026-12-15, evidence: "4/4 trigger prompts"}
+  - {id: skill.skill-scanner, purpose: static security scan of a skill before install, source: "getsentry/skills@c6bfe45 (Apache-2.0, vendored)", status: active, last_verified: 2026-12-15, evidence: "flagged planted malicious skill; misses concealment phrasing"}
+  - {id: skill.gha-security-review, purpose: GitHub Actions exploitation review, source: "getsentry/skills@c6bfe45 (Apache-2.0, vendored)", status: active, last_verified: 2026-12-15, evidence: "e2e: 4/4 planted vulns found, clean workflow cleared, $0.09"}
+  - {id: skill.design-taste-frontend, purpose: frontend design judgment + in-browser checks, source: "Leonxlnx/taste-skill@952435f v2.5.1 (MIT, fetched by install.sh SKILL_PACKS)", external: true, cost: ~250 tokens, status: trial, last_verified: 2026-12-17, evidence: "discovered by fresh claude -p; headless Chrome screenshot ok; layout check.mjs crashed on hand-made pages"}
+  - {id: skill.text-to-blender, purpose: "entry point of 30 Blender skills (modeling, materials, lighting, cameras, render, animation, export, reference-to-3D)", source: "RobLe3/cc-blender-skill@a2634b5 v1.4.0 (MIT, fetched by install.sh SKILL_PACKS)", external: true, cost: ~3.4k tokens (30 descriptions), status: trial, last_verified: 2026-12-17, note: "needs Blender + a Blender MCP (official Lab or ahujasid) on the same machine; not runtime-tested"}
+agents:
+  - {id: agent.researcher, file: agents/researcher.md, model: sonnet, purpose: multi-source research brief, status: active, last_verified: 2026-12-15}
+  - {id: agent.email-triage, file: agents/email-triage.md, model: sonnet, purpose: read-only Gmail batch classifier for email-ops, status: trial, last_verified: 2026-12-18}
+  - {id: agent.test-runner, file: agents/test-runner.md, model: haiku, purpose: run noisy tests/builds, return only failures, status: active, last_verified: 2026-12-15, note: "auto-delegation unreliable (0-1/2); ask by name"}
+plugins:  # installed by install.sh; marketplace in parentheses
+  - {id: plugin.superpowers, source: claude-plugins-official, status: active}
+  - {id: plugin.serena, source: claude-plugins-official, status: retired, note: "2026-12-15: replaced by pinned user-scope mcp.serena (plugin ran git HEAD)"}
+  - {id: plugin.playwright, source: claude-plugins-official, status: retired, note: "2026-12-15: replaced by pinned user-scope mcp.playwright (plugin ran @latest)"}
+  - {id: plugin.claude-md-management, source: claude-plugins-official, status: active}
+  - {id: plugin.pyright-lsp, source: claude-plugins-official, status: active}
+  - {id: plugin.session-report, source: claude-plugins-official, note: only token-usage data source, status: active}
+  - {id: plugin.ponytail, source: DietrichGebert/ponytail, version: 5.4.0, sha: 4b36f09c2754e7663f93afe1ee8b79b684e59356, pinned_in: "install.sh + settings.fragment.json (v5.4.0 tag commit)", cost: ~1k tokens per session and subagent, status: trial}
+  # Design stack, added 2026-12-16 at the owner's request (from a design-workflow video). Trial: keep or cut after paired turn-cost runs.
+  - {id: plugin.emil, source: emilkowalski/skills, version: 1.0.0, sha: 2f93ed7588b98677c9c7906ff60f9691dc4dd50a, pinned_in: "install.sh + settings.fragment.json", purpose: "22 UI/animation/polish skills (Emil Kowalski)", note: "largest description cost of the stack; scanner hits are defensive text (false positives)", status: trial, last_verified: 2026-12-16}
+  - {id: plugin.impeccable, source: pbakaus/impeccable, version: 4.13.16, sha: e3f7ad851177ad61d699dfcb036a9337c5ba16f6, pinned_in: "install.sh + settings.fragment.json", purpose: "design vocabulary skill, 24 /impeccable commands, 5 review agents", note: "plugin hooks on SessionStart, PostToolUse(Edit|Write), Stop in every project; launcher downloads a checksum-verified engine from its GitHub releases", status: trial, last_verified: 2026-12-16}
+mcp_servers:
+  - {id: mcp.serena, via: user-scope config (install.sh), pin: 15c49a362957deeb31adacabe482ec1e32b1667c, version: 2.1.1.dev0, status: active, last_verified: 2026-12-15}
+  - {id: mcp.playwright, via: user-scope config (install.sh), pin: "@playwright/mcp@0.0.87", status: active, last_verified: 2026-12-15, note: "also covers the video's 'Playwright CLI' step (look at the page, fix, repeat); CLI not added"}
+  - {id: mcp.figma, via: user-scope config (install.sh), pin: "https://mcp.figma.com/mcp", purpose: "build from the owner's Figma files", note: "remote http server; needs a one-time /mcp sign-in with a Figma account; idle until then", status: trial, last_verified: 2026-12-16}
+projects:
+  - {id: project.patrick, purpose: NBA props predictor (design stage), docs: docs/superpowers/specs/2026-12-14-patrick-*.md, status: design}
+automation:
+  # Other agents' scheduled tasks (owned by their own sessions; OwenView watches, does not edit). Names only — repo is public.
+  - {id: auto.patrick-weekly-review, purpose: "Patrick weekly review + surgical fixes (Mon)", owner: patrick, status: active, last_verified: 2026-12-15}
+  - {id: auto.patrick-weekly-summary, purpose: "Patrick weekly summary report (Mon, persistent session)", owner: patrick, status: active, last_verified: 2026-12-15, note: "overlaps auto.patrick-weekly-review (both write the weekly report)"}
+  - {id: auto.email-daily, purpose: "daily email organization run", owner: email, status: active, last_verified: 2026-12-15, evidence: "last run succeeded"}
+  - {id: auto.env-weekly-check, purpose: "older read-only weekly environment check (Mon)", owner: environment, status: active, last_verified: 2026-12-15, note: "superseded by auto.owenview-weekly; candidate to disable"}
+  - {id: auto.disabled-legacy, purpose: "3 disabled earlier email/Patrick scheduled tasks", status: archived, last_verified: 2026-12-15, note: "propose deletion after 2027-01-14 if still disabled"}
+  - {id: auto.owenview-weekly, purpose: "weekly deep pass bound to the setup session; report PR, never merges", schedule: "Sun 02:42 UTC", trigger: trig_01JquYU2z76oTTF7YPGCrPb4, status: active, last_verified: 2026-12-15, note: "fresh-session version trig_01KaLRJ4r55ZWYRzs5XPufqa disabled"}
+  - {id: auto.owenview-daily, purpose: "daily CI/drift/tests + read-only session and task supervision, bound to the setup session; PR only on a fix", schedule: "13:47 UTC", trigger: trig_01BpNrTPmxifvVx7Bj6dxXD5, status: active, last_verified: 2026-12-15, note: "fresh-session version trig_01QvSp12ZgXyQQSqvW6J9mZz disabled"}
+  - {id: auto.cloud-setup, purpose: cloud env setup script clones this repo and runs install.sh, status: active, last_verified: 2026-12-14}
