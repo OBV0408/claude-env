@@ -14,7 +14,7 @@ AGENT = {"name", "description", "tools", "disallowedTools", "model", "permission
          "omitClaudeMd", "initialPrompt", "autoCompactWindow", "color"}
 MODELS = {"sonnet", "opus", "haiku", "fable", "inherit"}
 TOOLS = {"Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch", "WebSearch", "NotebookEdit",
-         "Agent", "Task", "TodoWrite", "Skill"}
+         "Agent", "Task", "TodoWrite", "Skill", "ToolSearch"}
 errs = 0
 def err(p, m):
     global errs; errs += 1; print(f"FAIL {p}: {m}")

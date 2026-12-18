@@ -42,6 +42,11 @@
 - Added `owenview/` records: registry.yaml (seeded from the live environment), backlog.md, incidents.md, research.md, reports/.
 - Adjusted from the charter: CLAUDE.md safety rules win over "highest permissions"; no claim of between-session monitoring without a scheduled trigger; token metrics only from /context and session-report; no separate OwenView repo (claude-env is the environment repo); first run produces inventory + roadmap rather than all ten deliverables.
 - Cost: nothing always-on except the skill's one-line description.
+## 2026-12-15 — email-ops skill + email-triage agent
+- `skills/email-ops/`: Email Operations Manager procedure, taxonomy, record schema, and `emaildb.py` (stdlib SQLite: emails+FTS5, contacts, tasks, conversations, deadlines, subscriptions, rules, security flags, audit log, sync cursor; daily report).
+- `agents/email-triage.md`: read-only Gmail batch classifier (Sonnet) that writes schema JSON for `emaildb.py ingest`.
+- Data lives at `$EMAIL_OPS_DB` (default `~/.email-ops/email.db`), never in this repo.
+- Verified: fixture ingest is idempotent; deadlines without a source are rejected; corrections lock records and propose rules; live run ingested 4 parallel audits (64 emails, 26 tasks, 13 deadlines, 87 senders).
 
 ## 2026-12-15 — Ponytail added
 - install.sh adds the `DietrichGebert/ponytail` marketplace and installs `ponytail@ponytail` (v5.4.0); settings.fragment.json registers the marketplace.

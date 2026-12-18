@@ -13,6 +13,7 @@ skills:   # all in skills/, linked into ~/.claude/skills by install.sh
   - {id: skill.github-ops, purpose: REST-only GitHub PR/CI/issue work, words: 388, status: active, last_verified: 2026-12-15}
   - {id: skill.repo-orient, purpose: map an unfamiliar repo cheaply, words: 274, status: active, last_verified: 2026-12-15}
   - {id: skill.tool-evaluation, purpose: vet a tool/plugin/repo before adopting, words: 345, status: active, last_verified: 2026-12-15}
+  - {id: skill.email-ops, purpose: "email triage procedure + SQLite record store (emaildb.py); data at $EMAIL_OPS_DB, never in repo", status: trial, last_verified: 2026-12-18, note: "daily inbox work is done by the Inbox cleaner scheduled task, which does not use this skill"}
   - {id: skill.session-handoff, purpose: push work + write HANDOFF.md before a cloud container is reclaimed, status: active, last_verified: 2026-12-15, evidence: "4/4 trigger prompts"}
   - {id: skill.skill-scanner, purpose: static security scan of a skill before install, source: "getsentry/skills@c6bfe45 (Apache-2.0, vendored)", status: active, last_verified: 2026-12-15, evidence: "flagged planted malicious skill; misses concealment phrasing"}
   - {id: skill.gha-security-review, purpose: GitHub Actions exploitation review, source: "getsentry/skills@c6bfe45 (Apache-2.0, vendored)", status: active, last_verified: 2026-12-15, evidence: "e2e: 4/4 planted vulns found, clean workflow cleared, $0.09"}
@@ -20,6 +21,7 @@ skills:   # all in skills/, linked into ~/.claude/skills by install.sh
   - {id: skill.text-to-blender, purpose: "entry point of 30 Blender skills (modeling, materials, lighting, cameras, render, animation, export, reference-to-3D)", source: "RobLe3/cc-blender-skill@a2634b5 v1.4.0 (MIT, fetched by install.sh SKILL_PACKS)", external: true, cost: ~3.4k tokens (30 descriptions), status: trial, last_verified: 2026-12-17, note: "needs Blender + a Blender MCP (official Lab or ahujasid) on the same machine; not runtime-tested"}
 agents:
   - {id: agent.researcher, file: agents/researcher.md, model: sonnet, purpose: multi-source research brief, status: active, last_verified: 2026-12-15}
+  - {id: agent.email-triage, file: agents/email-triage.md, model: sonnet, purpose: read-only Gmail batch classifier for email-ops, status: trial, last_verified: 2026-12-18}
   - {id: agent.test-runner, file: agents/test-runner.md, model: haiku, purpose: run noisy tests/builds, return only failures, status: active, last_verified: 2026-12-15, note: "auto-delegation unreliable (0-1/2); ask by name"}
 plugins:  # installed by install.sh; marketplace in parentheses
   - {id: plugin.superpowers, source: claude-plugins-official, status: active}
