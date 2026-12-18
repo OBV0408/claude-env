@@ -16,7 +16,7 @@ J
 echo "my own rules" >"$CLAUDE_CONFIG_DIR/CLAUDE.md"
 echo "user's own skill" >"$CLAUDE_CONFIG_DIR/skills/github-ops/SKILL.md"
 
-run() { bash "$HERE/install.sh" --no-plugins "$@" >"$T/out" 2>&1; }
+run() { bash "$HERE/install.sh" --no-plugins --no-external "$@" >"$T/out" 2>&1; }   # skill packs: network test below
 ok "first run exits 0" 'run'
 S="$CLAUDE_CONFIG_DIR/settings.json"
 ok "user scalar kept" '[[ $(jq -r .model "$S") == mine ]]'
@@ -48,6 +48,13 @@ ok "copy re-run backs up the replaced copy" 'grep -qx stale "$CLAUDE_CONFIG_DIR"
 echo '{"extraKnownMarketplaces":{"ponytail":{"source":{"source":"github","repo":"DietrichGebert/ponytail","ref":"oldsha"}}}}' >"$CLAUDE_CONFIG_DIR/settings.json"
 ok "re-run with old pin exits 0" 'run --copy'
 ok "fragment pin overrides user's old ref" '[[ $(jq -r .extraKnownMarketplaces.ponytail.source.ref "$CLAUDE_CONFIG_DIR/settings.json") == $(jq -r .extraKnownMarketplaces.ponytail.source.ref "$HERE/settings.fragment.json") ]]'
+
+# Pinned skill packs need the network; opt in with TEST_NETWORK=1.
+if [[ ${TEST_NETWORK:-0} == 1 ]]; then
+  ok "skill packs install" 'bash "$HERE/install.sh" --no-plugins >"$T/net" 2>&1 || { tail -5 "$T/net"; false; }'
+  ok "taste skill at its pin" '[[ -f "$CLAUDE_CONFIG_DIR/skills/design-taste-frontend/SKILL.md" ]] && [[ $(git -C "$CLAUDE_CONFIG_DIR/external/taste-skill" rev-parse HEAD) == $(grep -o "taste-skill [0-9a-f]\{40\}" "$HERE/install.sh" | cut -d" " -f2) ]]'
+  ok "every blender pack skill installed" 'B="$CLAUDE_CONFIG_DIR/external/cc-blender-skill/plugin/skills"; [[ $(ls -d "$B"/*/ | wc -l) == 30 ]] && ( for d in "$B"/*/; do [[ -f "$CLAUDE_CONFIG_DIR/skills/$(basename "$d")/SKILL.md" ]] || exit 1; done )'
+fi
 
 echo "{bad" >"$S"
 ok "bad settings.json fails loudly, keeps backup" '! run && ls "$CLAUDE_CONFIG_DIR"/backups/settings.json.* >/dev/null 2>&1'

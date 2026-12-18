@@ -37,13 +37,6 @@
         "ref": "4b36f09c2754e7663f93afe1ee8b79b684e59356"
       }
     },
-    "taste-skill": {
-      "source": {
-        "source": "github",
-        "repo": "Leonxlnx/taste-skill",
-        "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
-      }
-    },
     "emilkowalski": {
       "source": {
         "source": "github",

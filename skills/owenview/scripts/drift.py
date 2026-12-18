@@ -73,7 +73,11 @@ def main():
         try:
             out = subprocess.run(["claude", "plugin", "list", "--json"], capture_output=True, text=True, timeout=90).stdout
             # @builtin plugins ship with Claude Code itself; not ours to register.
-            live = {p["id"].split("@")[0]: p for p in json.loads(out) if not p["id"].endswith("@builtin")}
+            plist = json.loads(out)
+            live = {p["id"].split("@")[0]: p for p in plist if not p["id"].endswith("@builtin")}
+            # Account-synced plugins come from the owner's claude.ai account, not from install.sh.
+            for p in plist:
+                if p.get("scope") == "synced": live.pop(p["id"].split("@")[0], None); warn.append(f"account-synced plugin: {p['id'].split('@')[0]} (external, not managed by claude-env)")
         except (OSError, ValueError, subprocess.TimeoutExpired) as ex:
             print(f"live plugin check failed: {ex}"); return 2
         reg_plugins = ids("plugins", "plugin.")
