@@ -30,3 +30,9 @@ Found via `list_triggers`: two enabled Patrick weekly tasks both write the weekl
 - **Symptom:** the daily watch's `drift.py --live` reported "installed plugin not in registry: vault-repair".
 - **Cause (verified):** `vault-repair@synced` comes from the owner's claude.ai account (scope `synced`, under `~/.claude/plugins/synced/`). install.sh doesn't install it, so the registry has no entry for it.
 - **Fix:** drift.py now reports synced plugins as a warning ("external, not managed by claude-env") instead of drift. Plugins installed at user scope still count as drift. Covered by two new `--live` tests that use a fake `claude` binary.
+
+## 2026-12-20 — Figma MCP server blocked by the cloud network
+- **Symptom:** at every session start, and during each `turn-cost.sh` run, the agent proxy rejected `mcp.figma.com:443` (HTTP 403, "this session's network settings don't allow this host"). The figma server never connects.
+- **Cause (verified):** PR 8 added the remote Figma server to `install.sh`, but the Default cloud environment allows only `mcp.context7.com` and two Patrick hosts.
+- **Fix:** none applied. Changing environment settings is the owner's call under policy.md. Options: allow `mcp.figma.com` (then sign in once with `/mcp`), or remove the server from `install.sh` until it's needed. Backlog item 7.
+- **Impact:** low. The failed connect is retried in the background; tokens are unchanged (the figma server is absent from the measured runs either way).

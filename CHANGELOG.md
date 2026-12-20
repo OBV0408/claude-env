@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 — OwenView weekly report
+- Measured with paired `turn-cost.sh` runs: Emil+Impeccable 359 tok/turn together (the earlier estimate was ~3k), ponytail 1,088 tok/turn. Registry and backlog updated.
+- Recorded: the Figma MCP server can't connect because the Default cloud environment blocks `mcp.figma.com` (incident + backlog item 7, owner decision).
+
 ## 2026-12-16 — design stack (trial)
 - `install.sh` installs two design plugins pinned by commit (taste-skill stays a skill pack, `design-taste-frontend`): `emil@emilkowalski` (emilkowalski/skills `2f93ed7`, MIT), `impeccable@impeccable` (pbakaus/impeccable `e3f7ad8`, v4.13.16, Apache-2.0); same pins in `settings.fragment.json`. Adds the Figma MCP server (remote http) at user scope.
 - Not added: Playwright CLI. The pinned Playwright MCP already lets Claude open a page, screenshot it and iterate.
