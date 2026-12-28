@@ -7,6 +7,7 @@ export HOME="$T" CLAUDE_CONFIG_DIR="$T/c" TMPDIR="$T/tmp" TZ=UTC
 P="$CLAUDE_CONFIG_DIR/projects/-x-app"; mkdir -p "$P/s1/subagents" "$TMPDIR"
 fails=0
 ok() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fails=$((fails+1)); fi; }
+# shellcheck disable=SC2120  # called with arguments inside the eval'd checks below
 run() { python3 -I "$HERE/scripts/agent-usage.py" "$@"; }
 now=$(date -u +%FT%TZ); old=2020-01-01T00:00:00Z
 say() { # id time input cache_read output stop [tool json]
