@@ -20,6 +20,7 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 | Plugin (third-party, MIT) | ponytail (DietrichGebert/ponytail): "lazy senior dev" ruleset (YAGNI, stdlib first, smallest diff) + `/ponytail-review`, `-audit`, `-debt`, `-gain`, `-help` | ~1k tok SessionStart injection + skill descriptions |
 | Design stack (trial, pinned by commit; added 2026-12-16) | `design-taste-frontend` skill pack (see above), `emil` (Emil Kowalski's 22 UI/animation skills), `impeccable` (design vocabulary, `/impeccable audit|critique|polish…`, review agents; hooks on session start, edits and stop), Figma MCP (`https://mcp.figma.com/mcp`, sign in once with `/mcp`). Playwright MCP covers the "look at it and fix it" step | ~3k tok estimated from description sizes (not measured) |
 | MCP servers (user scope, pinned by `install.sh`) | Serena @ `15c49a3` (git commit), Playwright MCP `0.0.87`. Replaced the official serena/playwright plugins, which ran git HEAD / `@latest` on every start. Tool names are `mcp__serena__*`, `mcp__playwright__*` | unchanged (same servers) |
+| Agent usage hooks | `scripts/agent-usage.py`: warns an agent once per 200K tokens of context (`AGENT_USAGE_WARN`) and feeds the Home Screen widget | 0 until a warning, then ~80 tok |
 | Permissions | `ask` on force-push, hard reset, branch -D, PR merge, repo/release delete, secrets, DELETE calls; `deny` reading .env/keys | 0 |
 
 **Measured (2026-12-15, `turn-cost.sh`, paired runs):** 32,201 input tokens per turn with everything installed; this repo's skills and agents account for 1,367 of them, and all skills (incl. plugins and org-synced) ≈ 4.1k. Claude Code's own baseline drifts between runs (25k→29k within an hour earlier the same day), so only compare paired measurements. Details: `owenview/reports/2026-12-15.md`.
@@ -27,6 +28,17 @@ git clone https://github.com/OBV0408/claude-env ~/claude-env && ~/claude-env/ins
 Built-ins already cover code review (`/code-review`), security review (`/security-review`), skill authoring (`skill-creator`), and narrative research reports (`deep-research`), so this repo doesn't duplicate them.
 
 **Navigation order:** Serena symbols → ripgrep → read ranges. **Docs:** official docs → library source. **Browser:** Playwright MCP (snapshots written to files, not dumped into context).
+
+## Agents widget (iPhone, iPad, Mac desktop)
+
+Shows which local Claude Code agents are working, their current step, each one's share of today's usage and its context size. Hooks write one small JSON file to your own iCloud Drive; no Claude calls, no server.
+
+1. iPhone: install [Scriptable](https://apps.apple.com/us/app/id1405459188), open it once, with iCloud Drive on.
+2. Mac: run `~/claude-env/install.sh`, then use Claude Code as usual. If macOS asks to let it access iCloud Drive, allow it.
+3. iPhone: add a Scriptable widget, hold it, Edit Widget, Script: **Claude Agents**.
+4. Mac desktop: System Settings > Desktop & Dock > Use iPhone widgets, then Edit Widgets on the desktop.
+
+Limits: only agents that run on that Mac (Remote Control sessions included), not cloud sessions. iOS decides when a widget redraws, often every 5 to 15 minutes. Share weights tokens by price (output 5x, cache reads 0.1x) and treats all models alike. The table in a terminal: `python3 ~/.claude/agent-usage.py`.
 
 ## Verification (2026-12-14, cloud container)
 

@@ -77,6 +77,11 @@ place() { # src dst
 }
 for s in "$HERE"/skills/*/; do place "${s%/}" "$C/skills/$(basename "$s")"; done
 for a in "$HERE"/agents/*.md; do place "$a" "$C/agents/$(basename "$a")"; done
+place "$HERE/scripts/agent-usage.py" "$C/agent-usage.py"   # run by the hooks in settings.fragment.json
+# Agents widget: copied, not linked, because iCloud does not sync a symlink's target.
+SCRIPTABLE="$HOME/Library/Mobile Documents/iCloud~dk~simonbs~Scriptable/Documents"
+if [[ -d $SCRIPTABLE ]]; then cp "$HERE/widget/Claude Agents.js" "$SCRIPTABLE/" && echo "agents widget: copied to Scriptable"
+elif [[ $(uname) == Darwin ]]; then echo "agents widget: install Scriptable on your iPhone with iCloud Drive on, then re-run install.sh"; fi
 echo "skills: $(ls "$HERE/skills" | tr '\n' ' ')  agents: $(ls "$HERE/agents" | tr '\n' ' ')"
 
 if ((DO_EXTERNAL)); then

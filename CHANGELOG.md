@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 — agents widget and usage guard
+- `scripts/agent-usage.py`, run by hooks in `settings.fragment.json`: `guard` tells an agent once each time its context passes another 200K tokens; `publish` writes today's agents to iCloud Drive for `widget/Claude Agents.js` (Scriptable). `install.sh` places both.
+- Hooks instead of a launchd job: they run with Claude Code's own file permissions and only while an agent is active.
+- Verified: `tests/test-agent-usage.sh` (in CI), widget type-checked against `@types/scriptable-ios` and rendered with a stand-in API. Hook command run by hand on a real transcript. Not verified: the hooks firing inside a live session, a real iPhone, a real Mac, iCloud sync.
+
 ## 2026-12-20 — OwenView weekly report
 - Measured with paired `turn-cost.sh` runs: Emil+Impeccable 359 tok/turn together (the earlier estimate was ~3k), ponytail 1,088 tok/turn. Registry and backlog updated.
 - Recorded: the Figma MCP server can't connect because the Default cloud environment blocks `mcp.figma.com` (incident + backlog item 7, owner decision).

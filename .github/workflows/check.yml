@@ -10,6 +10,8 @@ jobs:
         run: shellcheck -S warning install.sh tests/*.sh skills/*/scripts/*.sh
       - name: installer test
         run: bash tests/test-install.sh
+      - name: agent usage
+        run: bash tests/test-agent-usage.sh
       - name: frontmatter
         run: bash tests/test-frontmatter.sh
       - name: owenview registry drift
