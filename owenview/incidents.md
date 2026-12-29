@@ -36,3 +36,9 @@ Found via `list_triggers`: two enabled Patrick weekly tasks both write the weekl
 - **Cause (verified):** PR 8 added the remote Figma server to `install.sh`, but the Default cloud environment allows only `mcp.context7.com` and two Patrick hosts.
 - **Fix:** none applied. Changing environment settings is the owner's call under policy.md. Options: allow `mcp.figma.com` (then sign in once with `/mcp`), or remove the server from `install.sh` until it's needed. Backlog item 7.
 - **Impact:** low. The failed connect is retried in the background; tokens are unchanged (the figma server is absent from the measured runs either way).
+
+## 2026-12-24 → 12-28 — Account usage limits stopped every bound task
+- **Symptom:** from 2026-12-24 23:14 UTC, runs in bound sessions ended at once with "You've hit your 5-hour limit", then "weekly limit · resets Dec 28, 2pm (UTC)" (verified from one session's run results). OwenView's own daily watches (Dec 25–28) and weekly run (Dec 27) queued unread and were only processed on 2026-12-29. Patrick's one-week check, two grading checks and the Dec 28 weekly review didn't run.
+- **Cause (verified):** account-wide usage limit. Long-lived bound sessions carry large contexts (one Patrick session re-reads ~340K tokens per scheduled check), so frequent scheduled runs spend the shared budget fast.
+- **Fix:** none possible from OwenView (other agents' tasks are read-only; plan limits are the owner's). Backlog item 8 lists the options. The one-shot checks that hit the limit ended with the limit message and won't fire again (lost, not delayed); the task list says the Dec 28 weekly review is still queued in its session and starts with that session's next message or run.
+- **Detection gap:** while the limit lasted, OwenView itself couldn't run, so no alert went out. Nothing inside the account can watch for this; the owner sees the limit message in the app.

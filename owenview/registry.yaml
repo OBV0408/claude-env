@@ -34,6 +34,8 @@ plugins:  # installed by install.sh; marketplace in parentheses
   # Design stack, added 2026-12-16 at the owner's request (from a design-workflow video). Trial: keep or cut after paired turn-cost runs.
   - {id: plugin.emil, source: emilkowalski/skills, version: 1.0.0, sha: 2f93ed7588b98677c9c7906ff60f9691dc4dd50a, pinned_in: "install.sh + settings.fragment.json", purpose: "22 UI/animation/polish skills (Emil Kowalski)", note: "largest description cost of the stack; scanner hits are defensive text (false positives)", cost: "emil+impeccable together 359 tok/turn (paired, 2026-12-20)", status: trial, last_verified: 2026-12-20}
   - {id: plugin.impeccable, source: pbakaus/impeccable, version: 4.13.16, sha: e3f7ad851177ad61d699dfcb036a9337c5ba16f6, pinned_in: "install.sh + settings.fragment.json", purpose: "design vocabulary skill, 24 /impeccable commands, 5 review agents", note: "plugin hooks on SessionStart, PostToolUse(Edit|Write), Stop in every project; launcher downloads a checksum-verified engine from its GitHub releases", status: trial, last_verified: 2026-12-20}
+hooks:  # in settings.fragment.json, placed by install.sh
+  - {id: hook.agent-usage, file: scripts/agent-usage.py, events: "UserPromptSubmit, PostToolUse (guard + async publish), Stop (async publish)", purpose: "warns an agent each 200K context tokens; publishes today's agents for the iPhone widget", cost: "~44 ms per guard call on a 7.7 MB transcript (measured 2026-12-29); adds no prompt tokens until it warns", status: trial, last_verified: 2026-12-29, note: "added by PR 13 (another session); live-session firing not yet verified"}
 mcp_servers:
   - {id: mcp.serena, via: user-scope config (install.sh), pin: 15c49a362957deeb31adacabe482ec1e32b1667c, version: 2.1.1.dev0, status: active, last_verified: 2026-12-15}
   - {id: mcp.playwright, via: user-scope config (install.sh), pin: "@playwright/mcp@0.0.87", status: active, last_verified: 2026-12-15, note: "also covers the video's 'Playwright CLI' step (look at the page, fix, repeat); CLI not added"}
@@ -43,10 +45,14 @@ projects:
 automation:
   # Other agents' scheduled tasks (owned by their own sessions; OwenView watches, does not edit). Names only — repo is public.
   - {id: auto.patrick-weekly-review, purpose: "Patrick weekly review + surgical fixes (Mon)", owner: patrick, status: active, last_verified: 2026-12-15}
-  - {id: auto.patrick-weekly-summary, purpose: "Patrick weekly summary report (Mon, persistent session)", owner: patrick, status: active, last_verified: 2026-12-15, note: "overlaps auto.patrick-weekly-review (both write the weekly report)"}
+  - {id: auto.patrick-weekly-summary, purpose: "Patrick weekly summary report (Mon, persistent session)", owner: patrick, status: archived, last_verified: 2026-12-29, note: "disabled 2026-12-15, superseded by auto.patrick-weekly-review"}
   - {id: auto.email-daily, purpose: "daily email organization run", owner: email, status: active, last_verified: 2026-12-15, evidence: "last run succeeded"}
-  - {id: auto.env-weekly-check, purpose: "older read-only weekly environment check (Mon)", owner: environment, status: active, last_verified: 2026-12-15, note: "superseded by auto.owenview-weekly; candidate to disable"}
+  - {id: auto.env-weekly-check, purpose: "older read-only weekly environment check (Mon)", owner: environment, status: active, last_verified: 2026-12-29, note: "project-channel task, owner-only; first ran 2026-12-21; overlaps auto.owenview-weekly"}
   - {id: auto.disabled-legacy, purpose: "3 disabled earlier email/Patrick scheduled tasks", status: archived, last_verified: 2026-12-15, note: "propose deletion after 2027-01-14 if still disabled"}
+  - {id: auto.patrick-news-scout, purpose: "daily Patrick news notes (22:49 UTC)", owner: patrick, status: active, last_verified: 2026-12-29}
+  - {id: auto.patrick-app-refresh, purpose: "refresh the Patrick Mac-app artifact data twice daily", owner: patrick, status: active, last_verified: 2026-12-29}
+  - {id: auto.brain-sync, purpose: "daily vault Brain sync, bound to the vault session", owner: vault, status: active, last_verified: 2026-12-29}
+  - {id: auto.agent-work-widget, purpose: "refresh the Agent Work iPhone widget 4x daily (fresh session, read-only gh)", owner: widget, status: active, last_verified: 2026-12-29}
   - {id: auto.owenview-weekly, purpose: "weekly deep pass bound to the setup session; report PR, never merges", schedule: "Sun 02:42 UTC", trigger: trig_01JquYU2z76oTTF7YPGCrPb4, status: active, last_verified: 2026-12-15, note: "fresh-session version trig_01KaLRJ4r55ZWYRzs5XPufqa disabled"}
   - {id: auto.owenview-daily, purpose: "daily CI/drift/tests + read-only session and task supervision, bound to the setup session; PR only on a fix", schedule: "13:47 UTC", trigger: trig_01BpNrTPmxifvVx7Bj6dxXD5, status: active, last_verified: 2026-12-15, note: "fresh-session version trig_01QvSp12ZgXyQQSqvW6J9mZz disabled"}
   - {id: auto.cloud-setup, purpose: cloud env setup script clones this repo and runs install.sh, status: active, last_verified: 2026-12-14}
