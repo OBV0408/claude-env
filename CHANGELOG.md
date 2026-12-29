@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — OwenView weekly report (late)
+- Recorded the 2026-12-24→28 usage-limit outage that stopped every scheduled agent (incident, backlog 8).
+- Registry: `hook.agent-usage` (trial, ~44 ms per guard call measured) and 4 newer scheduled tasks.
+
 ## 2026-12-28 — agents widget and usage guard
 - `scripts/agent-usage.py`, run by hooks in `settings.fragment.json`: `guard` tells an agent once each time its context passes another 200K tokens; `publish` writes today's agents to iCloud Drive for `widget/Claude Agents.js` (Scriptable). `install.sh` places both.
 - Hooks instead of a launchd job: they run with Claude Code's own file permissions and only while an agent is active.
